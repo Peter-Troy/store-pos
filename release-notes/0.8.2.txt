@@ -1,0 +1,9 @@
+Amounts with a comma in the wrong place, like "12,50", are refused with a clear message instead of being read as ₱1,250. Use a full stop for centavos; "1,250" still works.
+A discount that cannot be read now has to be fixed or cleared before checkout, instead of being quietly ignored.
+Stock numbers like "1,000" are read as 1,000 pieces (they were read as 1).
+A barcode scanned while a window is open (payment, discount) no longer changes the sale behind it.
+Safety limits: up to 9,999 of one item per line, and up to ₱1,000,000 for a sale, an amount received, a price or a cost.
+The "Sale complete" summary shows the receipt number.
+Add item: the barcode box comes first, so a scanner fills the right box.
+Name badges show proper initials for names with brackets, e.g. "Owner (sample)".
+A clearer sync message if the cloud refuses a number that is out of range.

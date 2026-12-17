@@ -1,0 +1,6 @@
+On a PC: Store POS now needs a license code. The first time this version opens, it shows this PC's ID and asks for the code made for that PC. Until the code is entered, nothing else opens.
+On a PC: the code is entered once. Later versions do not ask again, and no internet is needed.
+On a PC: a code works on one computer only, so a copy of the app does not open on another computer.
+On a PC: the test shop needs the code too. One code opens both shops on that PC.
+On a PC: Settings, Updates shows who the PC is licensed to and its PC ID.
+Sales, staff, items and settings stay as they are.

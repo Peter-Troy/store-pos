@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backups (T7-11): no permissions. MediaStore (Documents), the file picker and
+     "save as" need none.
+     Updates (T7-14): the one permission needed to hand a downloaded update to
+     Android's own "Install update?" screen. Android still asks the person to
+     allow "Install unknown apps" for Store POS once, and to tap Install every
+     time; and it only installs an update signed with the same key. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application>
+        <!-- Lets Android's installer read the ONE update file it is handed, from
+             the app's cache/updates folder. Its own name, so it never clashes with
+             the app's file provider. -->
+        <provider
+            android:name="com.storepos.files.UpdateFileProvider"
+            android:authorities="${applicationId}.storepos.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/storepos_update_paths" />
+        </provider>
+    </application>
+</manifest>

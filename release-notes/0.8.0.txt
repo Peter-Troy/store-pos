@@ -1,0 +1,5 @@
+Store POS can now update itself: Settings → Updates shows a new version and installs it with an admin PIN.
+Changes the cloud refuses now show under Settings → Cloud sync → Needs attention, with the reason and a "Try again now" button.
+The sync no longer resends a refused change every 5 seconds, and a cloud outage no longer counts against a sale.
+Analytics notes are shorter and easier to read.
+Screens now say "counter" instead of "till".

@@ -1,0 +1,67 @@
+[package]
+name = "store-pos"
+version = "0.9.2"
+description = "Offline-first Point of Sale for a single store"
+edition = "2021"
+
+# THE app version. tauri.conf.json deliberately has no "version" of its own, so
+# the installer and the number shown in Settings both come
+# from this one line. Raise it for every release.
+
+# The engine half of the app. It owns the SQLite database, receipt printing,
+# and (from Step 4) cloud sync. The React UI can only reach data through the
+# commands this crate exposes, so all business rules live here.
+
+[lib]
+name = "store_pos_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+serde_json = "1" # build.rs reads the cloud settings file
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# bundled = compiles SQLite in, so the app never depends on a system SQLite.
+rusqlite = { version = "0.32", features = ["bundled"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+# Argon2id: the current standard for protecting PINs/passwords. Someone who
+# copies the database file still cannot read anyone's PIN.
+argon2 = { version = "0.5", features = ["std"] }
+# License codes (license.rs): Ed25519 signatures, and SHA-256.
+ed25519-dalek = "2"
+sha2 = "0.10"
+# Talks to Supabase over HTTPS. rustls = no dependency on Windows' OpenSSL.
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+# Only for the background sync timer.
+tokio = { version = "1", features = ["time"] }
+
+# Desktop only (Step 7: these two plugins do not exist on Android).
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+# Opening the app a second time brings the first window forward instead of
+# starting a second copy that would write to the same database. Android
+# already runs only one copy of an app.
+tauri-plugin-single-instance = "2"
+# The optional "start Store POS when Windows starts" switch in Settings.
+# On a tablet, Android's screen pinning (kiosk mode) does this job instead.
+tauri-plugin-autostart = "2"
+
+# Step 7, T7-11: the tablet's backups in Documents, Android's file picker and
+# "save as" screen. Android only, so the Windows build is untouched.
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-storepos-files = { path = "plugins/storepos-files" }
+
+[target."cfg(windows)".dependencies]
+# Official Microsoft bindings; used for raw (ESC/POS) printing via winspool, and
+# one message box at start-up (lib.rs).
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Printing",
+  "Win32_Graphics_Gdi", # OpenPrinterW is gated behind this
+  "Win32_System_Registry", # Windows' own ID for this PC (license.rs)
+  "Win32_System_SystemInformation", # the motherboard's ID (license.rs)
+  "Win32_UI_WindowsAndMessaging", # a message box if the database cannot open at start
+] }

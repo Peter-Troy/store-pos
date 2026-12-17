@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store POS visual check (fake data)</title>
+<!--
+  QA visual check. Runs the REAL screens with MADE-UP data, so the look of the
+  app can be checked (and photographed) without touching the store's database.
+
+  How to use (from the project folder):
+    npm run dev
+    then open  http://localhost:1420/docs/qa/visual/harness.html?view=cashier
+
+  ?view= one of: login, pin, menu, account, mysales, analytics, analytics-day, analytics-table,
+         analytics-items, analytics-profit, analytics-stock, analytics-people,
+         inventory-today,
+         cashier, cashier-empty, payment, short, gcash,
+                 done, inventory, edit, activity, staff, settings,
+                 setup, setup-restore, setup-question, setup-inuse,
+                 sync-attention (admin: refused-changes list), sync-attention-cashier,
+                 license (no code yet), license-wrong (a refused code),
+                 license-copied (the app was copied from another computer),
+                 update (Settings → Updates: this PC's version and the manual install steps)
+                 (the four setup views are the one-time first-run screen)
+  &theme=dark  shows the dark look; &nopics=1 hides item pictures
+  &tablet=1    shows the Android tablet's touch layout (Step 7); use a 1280x800 window
+  &testmode=1  shows the TEST SHOP banner and test-only buttons (any view)
+  &straytest=1 shows the red "real shop running on test data" banner
+
+  The engine is replaced by the small fake below; nothing here is saved anywhere.
+-->
+<script>
+try { localStorage.clear(); } catch {} // every check starts with an empty cart
+const view = new URLSearchParams(location.search).get("view") || "cashier";
+// ?theme=dark checks the dark look. index.html normally does this; this page
+// stands in for it.
+const theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+document.documentElement.setAttribute("data-theme", theme);
+try { localStorage.setItem("storepos.theme", theme); } catch {} // the license screen has only this copy to go by
+// &tablet=1 shows the Android tablet's touch layout (Step 7). index.html sets
+// the same mark on a real tablet.
+if (new URLSearchParams(location.search).get("tablet") === "1") {
+  document.documentElement.setAttribute("data-platform", "tablet");
+  // The app decides "small tablet" from the screen (index.html); here the browser
+  // window stands in for the screen, so a 962x600 window shows the 8-inch layout.
+  if (Math.min(innerWidth, innerHeight) <= 700) document.documentElement.setAttribute("data-compact", "1");
+}
+// &kb=330 pretends Android's on-screen keyboard is up and that many CSS px tall
+// (T7-07): it sets --kb-h as index.html does on a real tablet, and draws a grey
+// block where the keyboard would sit, so "is it hidden under the keyboard?" can
+// be judged from a screenshot.
+const fakeKb = parseInt(new URLSearchParams(location.search).get("kb") || "0", 10);
+if (fakeKb > 0) {
+  document.documentElement.style.setProperty("--kb-h", fakeKb + "px");
+  addEventListener("DOMContentLoaded", () => {
+    const k = document.createElement("div");
+    k.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:${fakeKb}px;background:rgba(120,120,140,.85);z-index:9999;pointer-events:none`;
+    document.body.appendChild(k);
+  });
+}
+const withPictures = !new URLSearchParams(location.search).has("nopics");
+const testModeView = new URLSearchParams(location.search).get("testmode") === "1";
+const strayTestView = new URLSearchParams(location.search).get("straytest") === "1";
+// "sync-attention" views: changes the cloud keeps refusing (QA finding F-013).
+const attentionView = view.startsWith("sync-attention");
+const cloudView = new URLSearchParams(location.search).get("cloud");
+// The "setup-*" views show the one-time first-run screen, which only appears
+// while no admin has a PIN on this PC.
+const setupView = view.startsWith("setup");
+
+// ---- Made-up data -----------------------------------------------------------
+function pic(bg, fg, label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><rect width="320" height="320" fill="#fff"/>
+    <rect x="95" y="50" width="130" height="220" rx="18" fill="${bg}"/><rect x="95" y="120" width="130" height="70" fill="${fg}"/>
+    <text x="160" y="165" font-family="Arial" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle">${label}</text></svg>`;
+  return { mime: "image/svg+xml", data_base64: btoa(svg), version: 1 };
+}
+const RAW = [
+  ["Lucky Me Pancit Canton", 1600, 142, 10, pic("#f2b705", "#d62828", "LM")],
+  ["Coke Mismo 290ml", 2000, 64, 12, pic("#c1121f", "#780000", "Coke")],
+  ["Bear Brand Swak 33g", 1450, 5, 10, pic("#e9ecef", "#0077b6", "BB")],
+  ["Skyflakes Crackers 10s", 6200, 31, 6, pic("#ffd166", "#ef476f", "Sky")],
+  ["Nescafe 3-in-1 Original", 900, 210, 20, null],
+  ["Safeguard Soap 60g", 2400, 0, 5, pic("#fefae0", "#606c38", "SG")],
+  ["Datu Puti Soy Sauce 200ml", 1900, 48, 6, pic("#3a2a1a", "#bc6c25", "DP")],
+  ["Century Tuna Flakes 155g", 3800, 77, 8, pic("#0a9396", "#005f73", "CT")],
+  ["Eggs, medium (per piece)", 950, 180, 30, null],
+  ["Surf Powder 65g", 1100, 8, 10, pic("#1d4ed8", "#f59e0b", "Surf")],
+  ["Magic Sarap 8g", 600, 320, 50, pic("#e63946", "#f1c453", "MS")],
+  ["Rice, Sinandomeng (kg)", 5400, 95, 20, null],
+  ["Alaska Evap 370ml", 3600, 44, 6, pic("#e0e1dd", "#415a77", "AL")],
+  ["Palmolive Shampoo Sachet", 700, -2, 20, pic("#2a9d8f", "#264653", "PO")],
+];
+const IMAGES = {};
+// ?many=1 pads the catalogue out past one page, so the pager can be checked.
+const MANY = new URLSearchParams(location.search).get("many") === "1";
+if (MANY) {
+  const base = RAW.length;
+  for (let i = 0; i < 48; i++) {
+    const [n, p, s, l] = RAW[i % base];
+    RAW.push([`${n} #${i + 2}`, p, s, l, null]);
+  }
+}
+const ITEMS = RAW.map(([name, price, stock, low, image], i) => {
+  const id = "item-" + i;
+  if (image && withPictures) IMAGES[id] = image;
+  return { id, name, barcode: "48000" + (1000 + i), sku: null, category: ["Noodles","Drinks","Milk","Snacks"][i % 4],
+           price_centavos: price, cost_centavos: Math.round(price * 0.78), low_stock_threshold: low,
+           archived: false, stock, image_version: image && withPictures ? 1 : null };
+});
+const USERS = [
+  { id: "u1", display_name: "Peter", username: "peter", role: "admin" },
+  { id: "u2", display_name: "Maria Clara", username: "maria", role: "cashier" },
+  { id: "u3", display_name: "Jun-jun", username: "jun", role: "cashier" },
+  { id: "u4", display_name: "Liza", username: "liza", role: "cashier" },
+];
+const SETTINGS = { store_name: "Peter Troy Macero Store", device_name: "Counter 1", receipt_prefix: "PC1", paper_width: "58",
+                   printer_name: "", idle_lock_minutes: "15", sync_interval_minutes: "2", backup_dir: "C:\\StorePOS\\backups" };
+const now = new Date().toISOString();
+
+// ---- The fake engine ----------------------------------------------------------
+// "YYYY-MM-DD", n days from today, read off the SHOP's day, not UTC.
+//
+// The engine works its window out from the PC's own clock, so the preview must
+// too: a pair of fixed dates here showed yesterday as soon as the day rolled
+// over. The first version of this used toISOString(), which is UTC — and the
+// Philippines is 8 hours ahead, so between midnight and 8am it still printed
+// yesterday. Same trap the engine has a comment about.
+const isoDay = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  const two = (v) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+};
+
+const REFUSED = [
+  { seqs: [41, 42, 43, 44], title: "Sale PC1-000460", detail: "₱245.00 · 2026-11-14 15:12:03 · cashier Ana", parts: 3,
+    reason: "The cloud already has a different sale numbered PC1-000460, so this one could not be uploaded. The sale is safe on this PC. Two PCs are giving out the same receipt numbers: either both were given the same receipt prefix, or one PC's backup was restored onto the other. Give one of them a different receipt prefix in Settings so new sales stop clashing, then ask for help with the sales already refused.",
+    attempts: 7, waiting_since_utc: new Date(Date.now() - 26 * 3600e3).toISOString(), last_tried_at_utc: new Date(Date.now() - 20 * 60e3).toISOString() },
+  { seqs: [57], title: "Item: Coke 1.5L", detail: "Barcode 4800888123456", parts: 0,
+    reason: "The cloud refused a change (HTTP 400): new row violates check constraint \"items_price_check\"",
+    attempts: 3, waiting_since_utc: new Date(Date.now() - 40 * 60e3).toISOString(), last_tried_at_utc: new Date(Date.now() - 3 * 60e3).toISOString() },
+];
+
+const fake = {
+  startup_state: () => ({ state: "ready" }),
+  // The "license*" views: a PC without its license code (license.rs).
+  license_status: () => view.startsWith("license")
+    ? { unlocked: false, required: true, code_number: null, unlocked_on: null,
+        problem: view === "license-copied" ? "Store POS was unlocked on a different computer, not this one. Contact your Store POS seller." : null }
+    : { unlocked: true, required: true, code_number: 3, unlocked_on: "2026-12-15", problem: null },
+  enter_license: () => { throw "That license code has a typing mistake. Check each letter and number, then try again."; },
+  setup_status: () => ({ needs_setup: setupView, store_name: SETTINGS.store_name, device_name: "Counter 1", receipt_prefix: testModeView ? "TST" : "PC1", test_mode: testModeView, test_data_in_real_shop: strayTestView }),
+  sample_logins: () => [
+    { username: "owner", display_name: USERS[0]?.display_name ?? "Owner (sample)", role: "admin", pin: "111111" },
+    { username: "ana", display_name: USERS[1]?.display_name ?? "Ana (sample)", role: "cashier", pin: "222222" },
+  ],
+  test_shop_reset: () => null,
+  get_settings: () => SETTINGS,
+  app_version: () => "0.5.2",
+  get_theme: () => theme,
+  set_theme: () => null,
+  get_start_with_windows: () => false,
+  list_login_users: () => USERS,
+  login: (a) => { const u = USERS.find((x) => x.id === a.userId); return { session_id: "s1", user_id: u.id, display_name: u.display_name, username: u.username, role: u.role }; },
+  logout: () => null,
+  // In test mode, or on a test shop's file, the real engine reports sync as off (see mode.rs).
+  // &cloud=off (cloud turned off), &cloud=out (on, never signed in) or
+  // &cloud=lost (was signed in, sign-in lost).
+  sync_status: () => cloudView === "out" || cloudView === "lost"
+    ? { env: "live", config_problem: null, signed_in: false, cloud_email: cloudView === "lost" ? "store@example.com" : null, online: null,
+        pending: attentionView ? 128 : 5, stuck: attentionView ? 2 : 0, last_sync_ok_utc: null, last_error: null }
+    : (testModeView || strayTestView || cloudView === "off")
+    ? { env: "off", config_problem: null, signed_in: false, cloud_email: null, online: null,
+        pending: 0, stuck: 0, last_sync_ok_utc: null, last_error: null }
+    : { env: "test", config_problem: null, signed_in: true, cloud_email: "store@example.com", online: true,
+        pending: attentionView ? 1 : 0, stuck: attentionView ? 2 : 0,
+        last_sync_ok_utc: new Date(Date.now() - 60000).toISOString(), last_error: null },
+  sync_now: () => fake.sync_status(),
+  list_refused_changes: () => attentionView ? REFUSED : [],
+  retry_refused_changes: () => REFUSED,
+  list_items: (a) => ITEMS.filter((i) => i.name.toLowerCase().includes((a.search || "").toLowerCase())),
+  get_item_image: (a) => IMAGES[a.itemId] || null,
+  find_item_by_barcode: () => null,
+  list_held_sales: () => [],
+  checkout: (a) => {
+    const lines = a.input.lines.map((l) => { const it = ITEMS.find((i) => i.id === l.item_id);
+      return { item_name: it.name, quantity: l.quantity, price_centavos: it.price_centavos, line_total_centavos: it.price_centavos * l.quantity }; });
+    const subtotal = lines.reduce((s, l) => s + l.line_total_centavos, 0);
+    const total = subtotal - a.input.discount_centavos;
+    return { sale_id: "sale1", store_name: SETTINGS.store_name, receipt_number: "PC1-000009", created_at_local: "2026-11-15 09:14:02",
+             cashier_name: "Peter", lines, subtotal_centavos: subtotal, discount_centavos: a.input.discount_centavos, total_centavos: total,
+             payment_method: a.input.payment_method, gcash_reference: a.input.gcash_reference,
+             amount_received_centavos: a.input.amount_received_centavos, change_centavos: a.input.amount_received_centavos - total };
+  },
+  negative_stock_items: () => [],
+  list_printers: () => ["POS-58 Thermal", "Microsoft Print to PDF"],
+  list_devices: () => [
+    { name: "Counter 1", receipt_prefix: "PC1", last_sync_at_utc: now, is_this_pc: true, app_version: "0.5.1" },
+    { name: "Counter 2", receipt_prefix: "PC2", last_sync_at_utc: new Date(Date.now() - 30 * 3600e3).toISOString(), is_this_pc: false, app_version: "0.5.0" },
+  ],
+  list_backups: () => [{ file_name: "store-pos-auto-20261115-080002.db", modified_local: "2026-11-15 08:00", size_kb: 412 }],
+  // F7-24: what a backup holds; "restore-bad" shows a refused file.
+  backup_preview: () => {
+    if (view === "restore-bad") throw "That file has been changed outside Store POS, so it cannot be restored. Use a backup that Store POS made. Nothing was changed.";
+    return { store_name: "Peter Troy Macero Store", device_name: "Counter 2", receipt_prefix: "PC2", same_device: false,
+             app_version: "0.8.2", sales: 3530, first_sale_day: "2026-08-25", last_sale_day: "2026-11-23",
+             staff: [{ name: "Peter", role: "admin", active: true }, { name: "Ana", role: "cashier", active: true },
+                     { name: "Ben", role: "cashier", active: true }, { name: "Cora", role: "cashier", active: false }],
+             test_shop: false };
+  },
+  list_staff: () => USERS.map((u) => ({ ...u, active: true, has_pin: true, created_at_utc: now, deactivated_at_utc: null, last_login_at_utc: now })),
+  active_sessions: () => [],
+  activity_feed: () => [],
+  cashier_report: () => [],
+  my_sales_today: () => ({
+    local_date: "2026-11-15", display_name: "Peter", sales_count: 14,
+    sales_centavos: 487650, cash_centavos: 362150, gcash_centavos: 125500,
+    voided_count: 1, voided_centavos: 8900, discount_centavos: 4300,
+  }),
+  list_recent_sales: () => [],
+  // Analytics: a believable week for a small shop, so the charts have shape.
+  analytics_summary: (a) => ({
+    start_date: a.startDate, end_date: a.endDate,
+    // The same number of days just before, as the engine works it out. Was
+    // typed in as 2-8 November, which went stale (and wrong) as days passed.
+    ...(() => {
+      const day = 86400000, at = (s) => Date.parse(`${s}T00:00:00Z`);
+      const iso = (t) => new Date(t).toISOString().slice(0, 10);
+      const len = Math.round((at(a.endDate) - at(a.startDate)) / day) + 1;
+      return { previous_start_date: iso(at(a.startDate) - len * day), previous_end_date: iso(at(a.startDate) - day) };
+    })(),
+    current: {
+      sales_centavos: 2847550, sales_count: 213, average_sale_centavos: 13369,
+      items_sold: 689, cost_centavos: 1921300, profit_centavos: 926250,
+      discount_centavos: 31200, cash_centavos: 2103400, gcash_centavos: 744150,
+      voided_count: 3, voided_centavos: 41800,
+    },
+    previous: {
+      sales_centavos: 2512000, sales_count: 198, average_sale_centavos: 12686,
+      items_sold: 631, cost_centavos: 1740000, profit_centavos: 772000,
+      discount_centavos: 36500, cash_centavos: 1902000, gcash_centavos: 610000,
+      voided_count: 5, voided_centavos: 52300,
+    },
+    no_cost_items: [{ item_id: "x1", name: "Nescafe 3-in-1 Original", quantity: 24 }],
+  }),
+  // What sold, by item and by category, plus what is sitting still.
+  analytics_items: (a) => {
+    const rows = [
+      ["Lucky Me Pancit Canton", "Noodles", 142, 213000, 156200, false],
+      ["Coke Sakto 200ml", "Drinks", 128, 192000, 134400, false],
+      ["Nescafe 3-in-1 Original", "Drinks", 96, 115200, 0, false],
+      ["Safeguard Soap 60g", "Toiletries", 71, 141200, 99400, false],
+      ["Surf Powder 65g", "Household", 64, 89600, 60800, false],
+      ["Piattos 40g", "Snacks", 58, 110200, 76800, false],
+      ["Century Tuna 155g", "Canned", 44, 176000, 132000, false],
+      ["Argentina Corned Beef", "Canned", 39, 175500, 140400, false],
+      ["Tide Bar 55g", "Household", 33, 42900, 29700, false],
+      ["Milo 22g sachet", "Drinks", 31, 46500, 33200, false],
+      ["Marlboro Red stick", "Tobacco", 28, 42000, 33600, true],
+      ["Skyflakes 25g", "Snacks", 24, 24000, 16800, false],
+    ];
+    const items = rows.map((r, n) => ({
+      item_id: "an" + n, name: r[0], category: r[1], quantity: r[2],
+      sales_centavos: r[3], cost_centavos: r[4], profit_centavos: r[3] - r[4],
+      archived: r[5],
+    }));
+    const byCat = {};
+    for (const i of items) {
+      const c = (byCat[i.category] ||= { category: i.category, quantity: 0, sales_centavos: 0, cost_centavos: 0, profit_centavos: 0 });
+      c.quantity += i.quantity; c.sales_centavos += i.sales_centavos;
+      c.cost_centavos += i.cost_centavos; c.profit_centavos += i.profit_centavos;
+    }
+    const categories = Object.values(byCat).sort((x, y) => y.sales_centavos - x.sales_centavos);
+    const slow = [
+      ["Alaska Evap 370ml", "Canned", 36, 3800, "2026-10-28"],
+      ["Downy 20ml sachet", "Household", 120, 700, "2026-09-14"],
+      ["Chippy 27g", "Snacks", 22, 1100, null],
+      ["Bear Brand 33g", "Drinks", 15, 1400, "2026-08-02"],
+    ].map((r, n) => ({
+      item_id: "sl" + n, name: r[0], category: r[1], stock: r[2],
+      cost_centavos: r[3], value_centavos: r[2] * r[3], last_sold_date: r[4],
+    }));
+    return {
+      start_date: a.startDate, end_date: a.endDate,
+      items_sales_centavos: items.reduce((t, i) => t + i.sales_centavos, 0),
+      items, categories, slow_movers: slow,
+      slow_mover_value_centavos: slow.reduce((t, m) => t + m.value_centavos, 0),
+      last_sold_since: "2025-11-15",
+    };
+  },
+  // Stock as it stands today, with a believable spread of run-out dates.
+  analytics_stock: () => {
+    const rows = [
+      // name, category, stock, cost, sold in 30 days, days it sold on
+      ["Coke Sakto 200ml", "Drinks", 8, 1050, 128, 24],
+      ["Zesto Orange 200ml", "Drinks", 26, 800, 48, 6, 6],
+      ["Lucky Me Pancit Canton", "Noodles", 14, 1100, 142, 26],
+      ["Piattos 40g", "Snacks", 0, 1325, 58, 19],
+      ["Safeguard Soap 60g", "Toiletries", 23, 1400, 71, 21],
+      ["Century Tuna 155g", "Canned", 61, 3000, 44, 17],
+      ["Surf Powder 65g", "Household", 90, 950, 64, 18],
+      ["Milo 22g sachet", "Drinks", 140, 1070, 31, 12],
+      ["Tide Bar 55g", "Household", 210, 900, 33, 11],
+      ["Alaska Evap 370ml", "Canned", 36, 3800, 0, 0],
+    ];
+    const made = rows.map((r, n) => {
+      const perDay = Math.round((r[4] / (r[6] || 30)) * 100);
+      const enough = r[5] >= 3 && perDay > 0;
+      return {
+        item_id: "st" + n, name: r[0], category: r[1], stock: r[2],
+        cost_centavos: r[3], value_centavos: Math.max(0, r[2]) * r[3],
+        sold_in_window: r[4], selling_days: r[5], per_day_x100: perDay,
+        rate_days: r[6] || 30,
+        days_left: enough ? Math.floor((r[2] * 100) / perDay) : null,
+      };
+    });
+    const negative = [{
+      item_id: "stx", name: "Chippy 27g", category: "Snacks", stock: -3,
+      cost_centavos: 1100, value_centavos: 0, sold_in_window: 12, selling_days: 7,
+      per_day_x100: 40, rate_days: 30, days_left: null,
+    }];
+    const running = made.filter((m) => m.days_left !== null)
+      .sort((a, b) => a.days_left - b.days_left || b.per_day_x100 - a.per_day_x100);
+    return {
+      window_from: isoDay(-29), window_to: isoDay(0), window_days: 30,
+      total_value_centavos: made.reduce((t, m) => t + m.value_centavos, 0),
+      items_counted: made.filter((m) => m.stock > 0).length,
+      no_cost_count: 0,
+      running_out: running, negative,
+    };
+  },
+  analytics_people: (a) => ({
+    start_date: a.startDate, end_date: a.endDate,
+    cashiers: [
+      { user_id: "u1", name: "Peter", active: true, sales_centavos: 1_284_300,
+        sales_count: 96, average_sale_centavos: 13_378, discount_centavos: 14_200,
+        voided_count: 1, voided_centavos: 12_400 },
+      { user_id: "u2", name: "Maria Santos", active: true, sales_centavos: 1_102_750,
+        sales_count: 83, average_sale_centavos: 13_286, discount_centavos: 11_800,
+        voided_count: 2, voided_centavos: 29_400 },
+      { user_id: "u3", name: "Jun Dela Cruz", active: false, sales_centavos: 460_500,
+        sales_count: 34, average_sale_centavos: 13_544, discount_centavos: 5_200,
+        voided_count: 0, voided_centavos: 0 },
+    ],
+    devices: [
+      { device_id: "d1", name: "Counter 1", sales_centavos: 1_612_900, sales_count: 121 },
+      { device_id: "d2", name: "Counter 2", sales_centavos: 1_234_650, sales_count: 92 },
+    ],
+  }),
+  analytics_time: (a) => {
+    const single = a.startDate === a.endDate;
+    const dayAmounts = [318400, 352900, 401200, 377600, 486300, 562100, 349050];
+    // Follow the range actually asked for, so a 30-day or 90-day period really
+    // does draw 30 or 90 columns and label crowding shows up here.
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const from = new Date(a.startDate + "T00:00:00");
+    const to = new Date(a.endDate + "T00:00:00");
+    const days = Math.round((to - from) / 86400000) + 1;
+    const points = single
+      ? Array.from({ length: 24 }, (_, h) => {
+          const shape = [0,0,0,0,0,0,0,1,3,5,6,7,9,8,6,7,9,10,8,5,2,1,0,0][h];
+          return { key: String(h), label: h === 0 ? "12am" : h === 12 ? "12pm" : h < 12 ? h + "am" : (h - 12) + "pm",
+                   sales_centavos: shape * 21500, sales_count: shape * 2 };
+        })
+      : Array.from({ length: Math.max(1, days) }, (_, i) => {
+          const d = new Date(from.getTime() + i * 86400000);
+          // A weekly rhythm plus a wobble, so the shape is not a flat wall.
+          const weekly = [0.8, 0.75, 0.9, 0.85, 1.1, 1.45, 0.95][(d.getDay() + 6) % 7];
+          return {
+            key: d.toISOString().slice(0, 10),
+            label: d.getDate() + " " + MONTHS[d.getMonth()],
+            sales_centavos: Math.round(dayAmounts[i % 7] * weekly),
+            sales_count: 18 + ((i * 7) % 23),
+          };
+        });
+    // Busier in the evening, busiest on Saturday.
+    const shape = [0,0,0,0,0,0,0,1,3,5,6,7,9,8,6,7,9,10,8,5,2,1,0,0];
+    const dayWeight = [0.8, 0.75, 0.9, 0.85, 1.1, 1.4, 0.95];
+    const heat = dayWeight.map((w) => shape.map((s) => Math.round(s * w * 7400)));
+    return {
+      granularity: single ? "hour" : "day", points, heat,
+      by_weekday: heat.map((r) => r.reduce((x, y) => x + y, 0)),
+      by_hour: shape.map((_, h) => heat.reduce((sum, r) => sum + r[h], 0)),
+    };
+  },
+};
+window.__TAURI_INTERNALS__ = {
+  invoke: async (cmd, args) => {
+    if (!(cmd in fake)) { console.warn("fake engine: no answer for", cmd); return null; }
+    return fake[cmd](args || {});
+  },
+  transformCallback: () => 0,
+};
+
+// ---- Drive the screens to the requested view ------------------------------------
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const key = (k) => window.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+const click = (sel, n = 0) => { const el = document.querySelectorAll(sel)[n]; if (el) el.click(); return !!el; };
+const clickText = (sel, text) => { const el = [...document.querySelectorAll(sel)].find((e) => e.textContent.trim().startsWith(text)); if (el) el.click(); };
+function type(sel, value) {
+  const el = document.querySelector(sel); if (!el) return;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, value);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+async function drive() {
+  await wait(500);
+  // ---- First-run screen: the restore flow, which must not let a working
+  // PC's backup be restored onto a second PC (QA finding F-001).
+  if (setupView) {
+    if (view === "setup") return;                                  // New store tab
+    clickText(".setup-modes .tab", "Restore"); await wait(250);
+    if (view === "setup-restore") return;                          // file list + warning
+    clickText(".backup-row .btn", "Restore"); await wait(250);
+    if (view === "setup-question") return;                         // "Is this PC replacing…"
+    clickText(".modal-actions .btn", "No"); await wait(250);       // → use Join a store
+    return;
+  }
+  if (view === "login") return;
+  if (view.startsWith("license")) {
+    if (view !== "license-wrong") return;
+    type(".license-code input", "TESTC-0DE23-45678-9ABCD"); await wait(150);
+    click(".modal-actions .btn"); await wait(300);
+    return;
+  }
+  click(".login-user", view === "pin" || view === "sync-attention-cashier" ? 1 : 0); await wait(150);
+  // One key at a time, with a pause, the way a person types.
+  const typePin = async (digits) => { for (const d of digits) { key(d); await wait(60); } };
+  if (view === "pin") { await typePin("123"); return; }
+  await typePin("123456"); key("Enter"); await wait(400);
+  if (view === "cashier-empty" || view === "sync-attention-cashier") return;
+  // Settings → Updates: this PC's version and the manual install steps.
+  if (view === "update") {
+    clickText(".tabs .tab", "Settings"); await wait(400);
+    clickText(".settings-nav-item", "Updates"); await wait(400);
+    return;
+  }
+  // The admin's status-bar link must land on Settings → Cloud sync with the list showing.
+  if (view === "sync-attention") { click(".syncbar-alert-btn"); await wait(500); return; }
+  // The account menu hanging off the name badge in the top bar.
+  if (["menu", "account", "mysales"].includes(view)) {
+    click(".who"); await wait(200);
+    if (view === "menu") return;
+    clickText(".user-menu-item", view === "account" ? "Account details" : "My sales today");
+    await wait(300);
+    return;
+  }
+  if (["cashier", "payment", "short", "gcash", "done", "pay-comma", "discount-comma"].includes(view)) {
+    for (const n of [0, 0, 0, 1, 1, 3]) { click(".item-card", n); await wait(40); }
+    // F7-22: "12,50" is refused with a hint, never read as ₱1,250.
+    type(".discount-input", view === "discount-comma" ? "12,50" : "5"); await wait(150);
+    if (view === "discount-comma") return;
+    if (view === "cashier") return;
+    key("F12"); await wait(250);
+    if (view === "gcash") { clickText(".method button", "GCash"); await wait(150); type(".gcash-ref", "3012 847 590166"); return; }
+    type(".field input", view === "short" ? "100" : view === "pay-comma" ? "500,25" : "200"); await wait(150);
+    if (view === "pay-comma") return;
+    if (view === "done") { clickText(".modal-actions .btn", "Complete"); await wait(400); }
+    return;
+  }
+  const tab = { inventory: "Inventory", edit: "Inventory", activity: "Activity", staff: "Staff",
+                settings: "Settings", analytics: "Analytics", "analytics-day": "Analytics",
+                "analytics-table": "Analytics", "analytics-30": "Analytics",
+                "analytics-items": "Analytics", "analytics-profit": "Analytics",
+                "analytics-stock": "Analytics",
+                "analytics-people": "Analytics", "inventory-today": "Inventory",
+                "inventory-page2": "Inventory", "settings-dirty": "Settings", "settings-leave": "Settings", "settings-sametab": "Settings",
+                "settings-printer": "Settings", "settings-backups": "Settings",
+                "restore-ok": "Settings", "restore-bad": "Settings" }[view];
+  clickText(".tabs .tab", tab); await wait(400);
+  // Analytics: one day switches the chart to hours; the table view proves no
+  // figure is locked behind hovering.
+  if (view === "analytics-day") { clickText(".period-row .btn", "Today"); await wait(400); }
+  if (view === "analytics-30") { clickText(".period-row .btn", "Last 30 days"); await wait(500); }
+  if (view === "analytics-table") { clickText(".chart-head .btn", "Show as table"); await wait(300); }
+  // The items half: sorting must give a different, correct order. Do not
+  // scroll here — a scrolled headless screenshot painted a stale tile once and
+  // made a correct screen look broken. Use a taller window instead.
+  if (view === "analytics-profit") { clickText(".sort-row .btn", "Profit"); await wait(300); }
+  if (view === "analytics-stock") { await wait(300); }
+  if (view === "analytics-people") { await wait(300); }
+  // Inventory's link must land on Analytics with Today already chosen.
+  if (view === "inventory-today") { clickText(".subtabs .tab", "Today's sales"); await wait(500); }
+  if (view === "edit") { clickText(".row-actions .btn", "Edit"); await wait(300); }
+  // Page 2 proves the pager counts "26-50 of 62", not from total/pages.
+  if (view === "inventory-page2") { clickText(".pager .btn", "Next"); await wait(300); }
+  // Step 7 (T7-07): on the tablet this pane is a "not ready yet" note plus paper width.
+  if (view === "settings-printer") { clickText(".settings-nav-item", "Receipt printer"); await wait(300); }
+  // T7-11: the Backups pane (on the tablet: "Save a backup to…" and "Restore from a backup file…").
+  if (view === "settings-backups") { clickText(".settings-nav-item", "Backups"); await wait(400); }
+  // F7-24: the restore question with the preview, and with a refused file.
+  if (view === "restore-ok" || view === "restore-bad") {
+    clickText(".settings-nav-item", "Backups"); await wait(400);
+    clickText(".btn", "Restore…"); await wait(400);
+  }
+  // Typing in a field is what brings the save bar in.
+  if (view === "settings-dirty") { type(".settings-pane .field input", "Peter Troy Macero Store 2"); await wait(300); }
+  // Edit, then try to walk away: the warning should stop you.
+  // Regression: clicking the tab you are already on must not ask, and must
+  // not switch the guard off. The warning has to still appear afterwards.
+  if (view === "settings-sametab") {
+    type(".settings-pane .field input", "Peter Troy Macero Store 2"); await wait(250);
+    clickText(".tabs .tab", "Settings"); await wait(250);
+    clickText(".tabs .tab", "Cashier"); await wait(300);
+    return;
+  }
+  if (view === "settings-leave") {
+    type(".settings-pane .field input", "Peter Troy Macero Store 2"); await wait(300);
+    clickText(".tabs .tab", "Cashier"); await wait(300);
+  }
+}
+window.addEventListener("load", drive);
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<resources>
+    <!-- app_name and main_activity_title are set in app/build.gradle.kts, so the
+         separate "Store POS TEST" app can have its own name (Store POS, Step 7). -->
+</resources>

@@ -1,0 +1,53 @@
+# What stays OUT of GitHub.
+
+# Rebuilt by a command, so never stored (npm install / npm run build / cargo build)
+node_modules/
+dist/
+target/
+.gradle/
+.tauri/
+*.so
+
+# Finished installers and tablet apps. Too big for git, and versions up to
+# 0.9.0 have no license lock. Keep them on the PC and the backup drives.
+release/
+*.apk
+*.aab
+*.exe
+*.msi
+
+# Secrets. These live in %USERPROFILE%\StorePOS-keys and C:\StorePOS, never
+# here. Listed as a safety net in case one is copied in by accident.
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+*.key
+key.properties
+keystore.properties
+storepos-android.properties
+secret-codes*.txt
+licenses-issued*.csv
+license.txt
+supabase-config*.json
+
+# Shop data and backups
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+
+# Personal to one PC
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.vscode/
+.idea/
+*.log
+__pycache__/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,1524 @@
+/* Store POS styles: the "Counter" theme, light and dark.
+
+   A calm screen for a shop counter, with one loud element: the total. Built
+   for a cashier at arm's length, in a bright store, all shift.
+
+   Rules of the theme (full write-up in docs/design/theme.md):
+   - Colour only where it means something. Green = the one main action on a
+     screen, Cash, and "good". Blue = GCash only. Amber = warning. Red = void,
+     remove, error.
+   - Anything clickable is at least 44px tall. Body text is at least 15px.
+   - Money uses same-width digits so columns line up and totals do not jiggle.
+   - EVERY colour is a named value in the two blocks below, and nothing below
+     them names a colour directly. That is what lets the whole app switch
+     between light and dark by swapping one list.
+
+   Light is the default. Dark is chosen per PC in Settings; a small script in
+   index.html puts data-theme="dark" on the page before anything is drawn, so a
+   dark PC never flashes white on startup. */
+
+:root {
+  color-scheme: light; /* native scroll bars, dropdowns and checkboxes follow */
+
+  /* surfaces */
+  --paper: #f6f3ec;
+  --panel: #ffffff;
+  --panel-2: #fbf9f4;
+  --line: #ded9cc;
+  --line-strong: #c9c3b4;
+  --tab-active-bg: #f6f3ec;
+
+  /* text */
+  --ink: #1b2420;
+  --muted: #5c6963;
+  --placeholder: #8b958f;
+
+  /* meaning: the one main action, Cash, "good" */
+  --primary: #0e6b4e;
+  --primary-hover: #0a5740;
+  --primary-tint: #e2f0ea;
+  --primary-tint-2: #d3e8df;
+  --primary-ink: #ffffff;   /* text on a solid green button */
+  --ok: #0a5740;
+
+  /* meaning: GCash, and only GCash */
+  --gcash: #1d5fd1;
+  --gcash-hover: #174fb0;
+  --gcash-tint: #e5edfb;
+  --gcash-ink: #ffffff;
+
+  /* meaning: warnings */
+  --warn: #9a5200;
+  --warn-tint: #fbedcf;
+  /* the TEST SHOP banner: solid and loud, so the practice shop is never mistaken for the real one */
+  --testbar-bg: #9a5200;
+  --testbar-ink: #ffffff;
+
+  /* meaning: void, remove, errors */
+  --danger: #b3261e;
+  --danger-hover: #8f1e17;
+  --danger-tint: #fbe5e2;
+  --danger-line: #e3b5b0;
+  --danger-ink: #ffffff;
+
+  /* top bar */
+  --bar: #14211d;
+  --bar-2: #22332d;
+  --bar-ink: #e9efeb;
+  --bar-muted: #9fb0a8;
+  --bar-line: #3a4a44;
+
+  /* status chips, which always sit on the dark top bar */
+  --chip-off-bg: #2c3a35;     --chip-off-ink: #c3cec9;
+  --chip-ok-bg: #1f4638;      --chip-ok-ink: #a6e3c8;
+  --chip-danger-bg: #5a211c;  --chip-danger-ink: #ffb4ab;
+  --chip-warn-bg: #4d3410;    --chip-warn-ink: #ffd591;
+
+  /* the till display: the one loud thing on the screen */
+  --till-bg: #14211d;
+  --till-ink: #f4f1e6;
+  --till-label: #8fc7b0;
+
+  /* odds and ends */
+  --badge-bg: #ece8dd;
+  --row-alarm: #fdf5e6;
+  --pic-bg: #ffffff;          /* photos are saved on white: white in both modes */
+  --pic-filter: none;
+  --pic-empty-bg: #fbf9f4;
+  --pic-empty-ink: #a39d8f;
+  --focus: #0e6b4e;
+  --backdrop: rgba(20, 33, 29, 0.55);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.35);
+
+  /* the receipt preview shows what will be printed on paper, so it keeps
+     paper colours in both modes */
+  --receipt-bg: #f7f4ec;
+  --receipt-ink: #1b2420;
+  --receipt-line: #c9c3b4;
+
+  /* charts. The brand green (--primary) is too grey to read as a chart fill,
+     so charts use a slightly stronger green. These pairs were checked for
+     colour-blind separation against the chart surface; do not nudge them by
+     eye. Amber and red stay reserved for warnings and never become a series. */
+  --chart-cash: #0b7a54;      /* also the single-series colour */
+  --chart-gcash: #1d5fd1;
+  /* Text printed ON a filled block: white or near-black, picked by how light
+     the fill is. Both fills are dark here, so both take white. */
+  --chart-cash-ink: #ffffff;
+  --chart-gcash-ink: #ffffff;
+  --chart-grid: #e7e2d6;      /* one step off the surface, hairline */
+  --chart-track: #efebe1;     /* the unfilled part of a bar */
+  /* busiest-times grid: one hue, palest to deepest. Nothing else is sequential. */
+  --heat-0: #f2efe7;          /* no sales at all */
+  --heat-1: #e8f3ee;
+  --heat-2: #c2e2d3;
+  --heat-3: #8ccbb0;
+  --heat-4: #47a583;
+  --heat-5: #0b7a54;
+
+  /* How heavy text is. Named here so the whole app can be made lighter or
+     firmer from one place, instead of hunting through the file.
+       --w-label  a name beside a value: item names, tabs, column headings
+       --w-strong a figure, a heading or a button picked out at a glance
+       --w-heavy  a section's own total, a stat tile's number
+       --w-till   the only things allowed to shout: the till display, the
+                  amount due, the change due
+     Plain body text is 400 and is simply never set. The jump straight from
+     400 to 700 was too big, which is why almost everything used to be bold.
+     A `th` and an `h1`–`h3` are bold unless told otherwise, so they are set
+     too. Never type a weight number in a rule; use a token, like colours. */
+  --w-label: 500;
+  --w-strong: 600;
+  --w-heavy: 700;
+  --w-till: 800;
+
+  /* shape and rhythm */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --target: 44px;
+
+  --font: "Atkinson Hyperlegible Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", Consolas, "Courier New", monospace;
+}
+
+/* ---- Dark ----------------------------------------------------------------
+   Not the light theme inverted: each colour is chosen again for a dark
+   background. Green, blue, amber and red keep their meanings but become
+   lighter, so they stay readable. Solid buttons flip to dark text. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #121917;
+  --panel: #1a2320;
+  --panel-2: #212c28;
+  --line: #2e3a35;
+  --line-strong: #41504a;
+  --tab-active-bg: #212c28;
+
+  --ink: #e8efea;
+  --muted: #a3b3ab;
+  --placeholder: #7d8d86;
+
+  --primary: #2fa87f;
+  --primary-hover: #3cbd91;
+  --primary-tint: #12302a;
+  --primary-tint-2: #17413a;
+  --primary-ink: #04231a;
+  --ok: #3cbd91;
+
+  --gcash: #5a9bff;
+  --gcash-hover: #78aeff;
+  --gcash-tint: #13243a;
+  --gcash-ink: #04172f;
+
+  --warn: #e8a33d;
+  --warn-tint: #33240d;
+  --testbar-bg: #e8a33d;
+  --testbar-ink: #1a1206;
+
+  --danger: #ff8178;
+  --danger-hover: #ff9a92;
+  --danger-tint: #351512;
+  --danger-line: #6b2e28;
+  --danger-ink: #2b0a07;
+
+  --bar: #0a0f0d;
+  --bar-2: #1b2622;
+  --bar-ink: #e8efea;
+  --bar-muted: #93a79e;
+  --bar-line: #334039;
+
+  --chip-off-bg: #273330;     --chip-off-ink: #c3cec9;
+  --chip-ok-bg: #11392c;      --chip-ok-ink: #8fe0c0;
+  --chip-danger-bg: #4a1a16;  --chip-danger-ink: #ffb4ab;
+  --chip-warn-bg: #3f2a0c;    --chip-warn-ink: #ffd591;
+
+  /* Everything around it is dark, so the till becomes the BRIGHTEST panel
+     instead of the darkest. */
+  --till-bg: #116b4f;
+  --till-ink: #f2fbf6;
+  --till-label: #a8e6c9;
+
+  /* Charts, chosen again for a dark surface rather than flipped: the green
+     keeps its brand value, the blue is pulled down so it is not glaring. */
+  --chart-cash: #2fa87f;
+  --chart-gcash: #4a8ef5;
+  /* Both fills are light on a dark screen, so printed text goes near-black. */
+  --chart-cash-ink: #04231a;
+  --chart-gcash-ink: #04172f;
+  --chart-grid: #2b3732;
+  --chart-track: #243029;
+  /* Spread wider apart than the light steps: on a dark screen the quiet end
+     crowds into the panel colour and the grid stops showing anything. */
+  --heat-0: #1b2420;
+  --heat-1: #1d3b31;
+  --heat-2: #1d5544;
+  --heat-3: #1f7156;
+  --heat-4: #279070;
+  --heat-5: #3dbb8d;
+
+  --badge-bg: #2b3732;
+  --row-alarm: #2a2314;
+  /* A wall of white tiles glares on a dark screen, so they are taken down a
+     little. Enough to be comfortable, not enough to dull the product. */
+  --pic-filter: brightness(0.88);
+  --pic-empty-bg: #212c28;
+  --pic-empty-ink: #7d8d86;
+  --focus: #4fd1a1;
+  --backdrop: rgba(0, 0, 0, 0.66);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+/* Headings take a weight of their own, or the browser makes them full bold. */
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.2px; font-weight: var(--w-strong); }
+h3 { font-size: 17px; margin: 22px 0 8px; }
+h3:first-child { margin-top: 0; }
+code { font-family: var(--mono); background: var(--panel-2); padding: 1px 6px; border-radius: 5px; }
+
+/* Keyboard users always see where they are. */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.topbar :focus-visible, .login-screen :focus-visible { outline-color: var(--till-label); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .item-card, .pin-key, .login-user, .step { transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+}
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ---- TEST SHOP (only when started with --test) ---- */
+:root { --testbar-h: 30px; }
+.test-mode-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--testbar-h); display: flex; align-items: center; justify-content: center;
+  padding: 0 12px; background: var(--testbar-bg); color: var(--testbar-ink);
+  font-size: 14px; font-weight: var(--w-strong); letter-spacing: 0.4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.test-mode-bar.stray { background: var(--danger); color: var(--danger-ink); }
+/* Every screen moves down by the banner's height instead of hiding under it. */
+body.test-mode { padding-top: var(--testbar-h); }
+body.test-mode .app { height: calc(100vh - var(--testbar-h)); }
+body.test-mode .login-screen { min-height: calc(100vh - var(--testbar-h)); }
+.test-shop-panel {
+  border: 2px dashed var(--testbar-bg); border-radius: var(--r-lg);
+  padding: 12px 16px; margin: 0 0 16px;
+}
+.test-shop-panel h3 { margin-top: 0; }
+.test-shop-panel .btn-row, .test-shop-panel .confirm-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px;
+}
+.test-shop-panel .confirm-row span { flex: 1 1 100%; font-weight: var(--w-label); }
+.sample-logins {
+  margin: 8px 0 12px; padding: 8px 12px; border-radius: var(--r-md);
+  background: var(--warn-tint); color: var(--ink); font-size: 14px;
+}
+.sample-logins ul { margin: 4px 0 0; padding-left: 18px; }
+.sample-logins code { font-weight: var(--w-strong); }
+
+/* ---- Top bar ---- */
+.test-strip {
+  background: var(--warn-tint); color: var(--warn); text-align: center;
+  font-size: 13px; font-weight: var(--w-label); letter-spacing: 0.6px; padding: 3px 8px;
+}
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 8px 16px; background: var(--bar); color: var(--bar-ink);
+}
+.brand { font-size: 18px; font-weight: var(--w-strong); margin-right: 8px; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; }
+.tab {
+  font: inherit; font-size: 15px; min-height: var(--target); padding: 0 16px; border: 0;
+  border-radius: var(--r-sm); background: transparent; color: var(--bar-muted); cursor: pointer;
+}
+.tab:hover { color: var(--bar-ink); }
+.tab.active { background: var(--tab-active-bg); color: var(--ink); font-weight: var(--w-label); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.topbar .btn {
+  background: transparent; color: var(--bar-ink); border-color: var(--bar-line);
+  min-height: 34px; white-space: nowrap;
+}
+.topbar .btn:hover { background: var(--bar-2); border-color: var(--bar-muted); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: var(--w-label);
+}
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip-offline { background: var(--chip-off-bg); color: var(--chip-off-ink); }
+.chip-ok { background: var(--chip-ok-bg); color: var(--chip-ok-ink); }
+.chip-danger { background: var(--chip-danger-bg); color: var(--chip-danger-ink); }
+.chip-warn { background: var(--chip-warn-bg); color: var(--chip-warn-ink); }
+/* Settings → Updates: the steps for installing a new version by hand. */
+.update-steps { margin: 6px 0 12px; padding-left: 20px; line-height: 1.5; }
+.update-steps li + li { margin-top: 4px; }
+.syncbar { display: flex; align-items: center; gap: 8px; }
+.syncbar-text { font-size: 13px; color: var(--bar-muted); white-space: nowrap; }
+.syncbar-alert { color: var(--chip-danger-ink); font-weight: var(--w-label); }
+/* "N need attention" for admins: a real button (keyboard reachable) that reads as a link. */
+.syncbar-alert-btn {
+  background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 13px;
+  text-decoration: underline; cursor: pointer; white-space: nowrap;
+}
+.syncbar-alert-btn { min-height: 34px; } /* same height as the Sync now button beside it */
+.syncbar-alert-btn:focus-visible { outline-offset: 2px; } /* colour comes from .topbar :focus-visible */
+
+/* Settings -> "Needs attention" list. The reason can be a whole paragraph, so
+   give it the room and keep What / Tries / Last tried / button from being squeezed. */
+.refused-table td { vertical-align: top; }
+.refused-table .refused-what { min-width: 170px; }
+.refused-table .refused-why { min-width: 220px; line-height: 1.4; }
+.refused-table .btn-small { min-height: var(--target); white-space: nowrap; }
+
+.who {
+  display: flex; flex-direction: column; align-items: flex-end;
+  border: 0; background: transparent; color: var(--bar-ink); cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: var(--w-strong); line-height: 1.2; padding: 4px 6px; border-radius: var(--r-sm);
+}
+.who:hover, .who-open { background: var(--bar-2); }
+.who-role { font-size: 12px; font-weight: 400; color: var(--bar-muted); }
+
+/* The account menu hanging off the name badge. */
+.user-menu { position: relative; }
+.user-menu-pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 50;
+  min-width: 210px; padding: 6px;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-md);
+}
+.user-menu-item {
+  display: block; width: 100%; text-align: left;
+  padding: 10px 12px; min-height: 40px;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: inherit;
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+.user-menu-item:hover { background: var(--tab-active-bg); }
+.user-menu-sep { height: 1px; margin: 6px 4px; background: var(--line); }
+
+/* Label/value pairs inside a modal. */
+.detail-list { margin: 0 0 12px; }
+.detail-row {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.detail-row:last-child { border-bottom: 0; }
+.detail-row dt { color: var(--muted); }
+.detail-row dd { margin: 0; font-weight: var(--w-strong); text-align: right; }
+.stat-row { display: flex; gap: 12px; margin-bottom: 14px; }
+.stat-row .stat { flex: 1; }
+
+/* ---- Layout ---- */
+.screen { flex: 1; overflow: auto; padding: 12px; min-height: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; }
+.cashier { display: grid; grid-template-columns: 1fr 430px; gap: 12px; height: 100%; }
+.find-panel, .cart-panel { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.settings { max-width: 980px; }
+
+/* ---- Buttons ---- */
+.btn {
+  font: inherit; font-size: 16px; min-height: var(--target); padding: 0 16px;
+  border-radius: var(--r-sm); border: 1px solid var(--line-strong);
+  background: var(--panel); color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn:hover { background: var(--panel-2); border-color: var(--muted); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled:hover { background: var(--panel); border-color: var(--line-strong); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); font-weight: var(--w-strong); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-primary:disabled:hover { background: var(--primary); border-color: var(--primary); }
+.btn-gcash { background: var(--gcash); border-color: var(--gcash); color: var(--gcash-ink); font-weight: var(--w-strong); }
+.btn-gcash:hover { background: var(--gcash-hover); border-color: var(--gcash-hover); }
+.btn-gcash:disabled:hover { background: var(--gcash); border-color: var(--gcash); }
+.btn-danger { background: var(--panel); border-color: var(--danger-line); color: var(--danger); }
+.btn-danger:hover { background: var(--danger-tint); border-color: var(--danger); }
+.btn-big { font-size: 18px; min-height: 56px; padding: 0 22px; font-weight: var(--w-strong); }
+.btn-small { font-size: 14px; min-height: 36px; padding: 0 12px; }
+.btn-ghost { border: 0; background: transparent; font-size: 18px; color: var(--muted); min-width: var(--target); }
+.btn-ghost:hover { background: var(--panel-2); color: var(--ink); }
+
+/* The key that does the same thing, printed on the button. */
+kbd {
+  font: inherit; font-size: 11px; font-weight: var(--w-label); padding: 1px 6px; border-radius: 5px;
+  border: 1px solid currentColor; opacity: 0.7; letter-spacing: 0.3px; white-space: nowrap;
+}
+
+/* ---- Inputs ---- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select {
+  font: inherit; font-size: 16px; min-height: var(--target); padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  background: var(--panel); color: var(--ink);
+}
+input::placeholder { color: var(--placeholder); }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search { width: 100%; font-size: 18px !important; min-height: 54px !important; }
+.search-wrap .search { padding-right: 56px !important; }
+.field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-weight: var(--w-label); font-size: 15px; }
+.field input, .field select { font-weight: 400; }
+/* Labels of different lengths wrap to different heights; aligning on the end
+   keeps the two inputs on one line as the eye expects. */
+.field-row { display: flex; gap: 12px; align-items: end; }
+.field-row .field { flex: 1; min-width: 0; }
+.check, .check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.check-row { margin: 12px 0 4px; }
+
+/* ---- Item pictures ---- */
+/* The white tile is deliberate in dark mode too: photos are saved on a white
+   background, so a transparent or dark tile would look cut out. */
+.item-pic { display: block; object-fit: contain; background: var(--pic-bg); border-radius: var(--r-sm); filter: var(--pic-filter); }
+.item-pic-empty { filter: none; } /* the initials tile is already a dark panel */
+.item-pic-empty {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--pic-empty-bg); color: var(--pic-empty-ink); font-weight: var(--w-strong); letter-spacing: 1px;
+  border: 1px dashed var(--line);
+}
+/* A fixed height, not a ratio: the grid needs to know each card's height up
+   front, or the price and stock lines get cut off. */
+.item-pic-card { width: 100%; height: 96px; flex: none; font-size: 24px; }
+.item-pic-thumb { width: 44px; height: 44px; font-size: 14px; flex: none; }
+.item-pic-line { width: 40px; height: 40px; font-size: 13px; flex: none; }
+.item-pic-edit { width: 132px; height: 132px; font-size: 30px; flex: none; border: 1px solid var(--line); }
+.name-cell { display: flex; align-items: center; gap: 12px; }
+.pic-edit { display: flex; gap: 14px; align-items: center; margin: 12px 0; }
+.pic-edit-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.pic-edit-actions p { margin: 0; font-size: 14px; }
+.file-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* ---- Item grid ---- */
+.item-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 10px; overflow-y: auto; padding: 2px 2px 10px; align-content: start;
+  /* Rows are as tall as their cards need. Without this the rows are squeezed
+     to fit the panel and the stock line is cut off; the list scrolls instead. */
+  grid-auto-rows: max-content;
+}
+.item-card {
+  font: inherit; color: var(--ink); display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: 10px; min-height: 96px; border: 1px solid var(--line);
+  border-radius: var(--r-md); background: var(--panel); cursor: pointer;
+}
+.item-card:hover { border-color: var(--primary); background: var(--primary-tint); }
+.item-card:active { background: var(--primary-tint-2); }
+.item-card .item-pic { margin-bottom: 4px; }
+.item-name { font-weight: var(--w-label); line-height: 1.2; }
+.item-price { font-size: 18px; font-weight: var(--w-strong); margin-top: auto; }
+.item-stock { font-size: 13px; color: var(--muted); }
+.item-card.low { border-color: var(--warn); }
+.item-card.low .item-stock { color: var(--warn); font-weight: var(--w-label); }
+.item-card.out { background: var(--panel-2); border-style: dashed; }
+.item-card.out .item-name, .item-card.out .item-price { color: var(--muted); }
+.item-card.out .item-stock, .stock-out { color: var(--danger); font-weight: var(--w-label); }
+.item-card.out .item-pic { opacity: 0.55; }
+
+/* ---- Cart ---- */
+.cart-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 10px; border-bottom: 1px solid var(--line); }
+.cart-head b { font-size: 17px; }
+.cart-head span { color: var(--muted); font-size: 14px; }
+.cart-lines { flex: 1; overflow-y: auto; min-height: 0; }
+.cart-empty { text-align: center; color: var(--muted); padding: 36px 16px; }
+.cart-empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+.cart-line { padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.cart-line-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cart-line-name { font-weight: var(--w-label); line-height: 1.2; flex: 1; min-width: 0; }
+.cart-line-name small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.cart-line-controls { display: flex; align-items: center; gap: 6px; }
+.step {
+  font: inherit; width: var(--target); height: var(--target); border-radius: var(--r-sm);
+  font-size: 22px; line-height: 1; border: 1px solid var(--line-strong);
+  background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.step:hover { background: var(--panel-2); border-color: var(--muted); }
+.qty { min-width: 44px; text-align: center; font-size: 20px; font-weight: var(--w-strong); }
+.line-total { font-weight: var(--w-strong); font-size: 17px; white-space: nowrap; }
+.btn-remove {
+  font: inherit; margin-left: auto; min-height: 36px; padding: 0 10px; border: 0; background: transparent;
+  color: var(--muted); font-size: 14px; cursor: pointer; border-radius: var(--r-sm);
+}
+.btn-remove:hover { color: var(--danger); background: var(--danger-tint); }
+.cart-footer { border-top: 1px solid var(--line); padding-top: 10px; }
+.row { display: flex; justify-content: space-between; align-items: center; margin: 4px; font-size: 15px; }
+.discount-row select, .discount-input { min-height: 36px !important; }
+.discount-input { width: 84px; text-align: right; }
+.discount-row select { padding: 0 6px !important; }
+
+/* The till display: the one loud thing on the screen. In light it is the
+   darkest panel; in dark it is the brightest. */
+.till {
+  margin-top: 10px; background: var(--till-bg); border-radius: var(--r-md); padding: 12px 16px 14px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.till-label { color: var(--till-label); font-size: 13px; font-weight: var(--w-label); letter-spacing: 1.4px; padding-bottom: 8px; }
+.till-amount { color: var(--till-ink); font-size: 46px; font-weight: var(--w-till); line-height: 1; letter-spacing: -0.5px; }
+.total-row { font-size: 26px; font-weight: var(--w-heavy); }
+.cart-actions { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; margin-top: 10px; }
+.cart-actions .btn { flex-direction: column; gap: 2px; min-height: 60px; }
+.cart-actions .btn-primary { flex-direction: row; gap: 10px; font-size: 20px; }
+
+/* ---- Modal ---- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: var(--backdrop);
+  display: flex; align-items: center; justify-content: center; z-index: 50;
+}
+.modal {
+  background: var(--panel); border-radius: var(--r-lg); width: min(520px, 94vw);
+  max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg);
+}
+.modal-wide { width: min(760px, 94vw); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.modal-head h2 { margin: 0; font-size: 20px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+/* A question with answers: full-width buttons, one per row, the way out last. */
+.modal-actions-stack { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+
+/* ---- Payment ---- */
+.due, .change {
+  border-radius: var(--r-md); padding: 12px 16px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.due { background: var(--panel-2); border: 1px solid var(--line); }
+.due span, .change span { font-weight: var(--w-label); font-size: 14px; letter-spacing: 0.6px; }
+.due span { color: var(--muted); }
+.due b { font-size: 34px; font-weight: var(--w-till); }
+.change { margin-top: 14px; background: var(--primary-tint); color: var(--primary-hover); }
+.change b { font-size: 30px; font-weight: var(--w-till); }
+.change.short { background: var(--danger-tint); color: var(--danger); }
+.change.gcash { background: var(--gcash-tint); color: var(--gcash); }
+.change.idle { background: var(--panel-2); color: var(--muted); }
+.method {
+  display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 4px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden;
+}
+.method button {
+  font: inherit; font-size: 18px; font-weight: var(--w-strong); min-height: 54px; border: 0;
+  background: var(--panel); color: var(--muted); cursor: pointer;
+}
+.method button + button { border-left: 1px solid var(--line-strong); }
+.method button:hover { background: var(--panel-2); }
+.method .on-cash, .method .on-cash:hover { background: var(--primary); color: var(--primary-ink); }
+.method .on-gcash, .method .on-gcash:hover { background: var(--gcash); color: var(--gcash-ink); }
+.quick-cash { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 8px 0; }
+.quick-cash .btn { padding: 0 6px; min-height: var(--target); }
+.gcash-ref { font-family: var(--mono) !important; letter-spacing: 1px; }
+.pay-total { font-size: 22px; margin-bottom: 12px; }
+.pay-methods { display: flex; gap: 10px; margin-bottom: 8px; }
+.pay-methods .btn { flex: 1; }
+.pay-change { font-size: 22px; margin-top: 10px; }
+
+/* ---- Sale complete ---- */
+.done-head { text-align: center; padding: 0 0 12px; }
+.done-tick {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--primary-tint); color: var(--primary);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: var(--w-heavy);
+}
+.done-head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.done-change { text-align: center; background: var(--till-bg); border-radius: var(--r-md); padding: 14px; }
+.done-change span { display: block; color: var(--till-label); font-size: 13px; font-weight: var(--w-label); letter-spacing: 1.4px; }
+.done-change b { color: var(--till-ink); font-size: 44px; font-weight: var(--w-till); line-height: 1.15; }
+
+/* ---- Receipt preview ----
+   Keeps paper colours in both modes: it shows what the printer will produce. */
+.receipt-preview {
+  font-family: var(--mono); font-size: 13px; line-height: 1.5;
+  background: var(--receipt-bg); color: var(--receipt-ink);
+  border: 1px dashed var(--receipt-line); border-radius: var(--r-sm);
+  padding: 12px; margin: 12px 0 0; white-space: pre-wrap;
+  /* A long receipt scrolls inside its box, so the buttons below stay on screen. */
+  max-height: 36vh; overflow-y: auto;
+  color-scheme: light; /* its scroll bar matches the paper, not the app */
+}
+
+/* ---- Tables & dashboard ---- */
+.toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.toolbar .search { flex: 1; margin: 0; min-width: 220px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+.table th {
+  /* Set, or a th is full bold by default — and these are only column names. */
+  font-weight: var(--w-label);
+  color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px;
+  background: var(--panel-2); border-bottom-color: var(--line-strong);
+  position: sticky; top: -12px; z-index: 1;
+}
+.table tbody tr:hover td { background: var(--panel-2); }
+.table .num, .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Kept as a normal table cell (not a flex box) so its bottom line stays level
+   with the rest of the row. */
+.table td.row-actions, .row-actions { text-align: right; white-space: nowrap; }
+.row-actions .btn + .btn { margin-left: 6px; }
+.row-archived { opacity: 0.55; }
+.row-alarm td { background: var(--row-alarm); }
+.total-row-table td { border-top: 2px solid var(--line-strong); font-weight: var(--w-strong); }
+.nowrap { white-space: nowrap; }
+
+.subtabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.subtabs .tab { color: var(--muted); border: 1px solid transparent; }
+.subtabs .tab:hover { color: var(--ink); }
+.subtabs .tab.active { background: var(--panel); color: var(--ink); border-color: var(--line-strong); }
+.setup-modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+.setup-modes .tab { color: var(--muted); border: 1px solid var(--line-strong); }
+.setup-modes .tab:hover { color: var(--ink); }
+.setup-modes .tab.active { background: var(--primary-tint); color: var(--primary-hover); border-color: var(--primary); }
+
+.badge {
+  display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: var(--w-label); background: var(--badge-bg); color: var(--muted); white-space: nowrap;
+}
+.badge-warn { background: var(--warn-tint); color: var(--warn); }
+.badge-danger { background: var(--danger-tint); color: var(--danger); }
+.badge-ok { background: var(--primary-tint); color: var(--ok); }
+
+.stat-cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat {
+  flex: 1; min-width: 150px; background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 6px;
+}
+.stat-label { color: var(--muted); font-size: 13px; }
+.stat-value { font-size: 26px; font-weight: var(--w-heavy); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+.alert-row { padding: 10px 12px; border-radius: var(--r-sm); margin: 6px 0; font-weight: var(--w-label); }
+.alert-warn { background: var(--warn-tint); color: var(--warn); }
+.alert-danger { background: var(--danger-tint); color: var(--danger); }
+.held-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.backup-row { display: flex; align-items: center; gap: 12px; background: var(--panel-2); font-weight: 400; }
+.grow { flex: 1; min-width: 0; }
+.snapshot-list { max-height: 320px; overflow-y: auto; margin: 12px 0; }
+.snapshot-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.user-picker { font-size: 15px; padding: 8px; border-radius: var(--r-sm); border: 0; }
+
+.muted { color: var(--muted); }
+
+/* ---- Appearance (light / dark) chooser in Settings ---- */
+.theme-choices { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 2px; }
+.theme-choice {
+  font: inherit; color: var(--ink); cursor: pointer; padding: 10px; width: 150px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--panel);
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+}
+.theme-choice:hover { border-color: var(--primary); }
+.theme-choice.on { border-color: var(--primary); border-width: 2px; padding: 9px; background: var(--primary-tint); }
+.theme-choice b { font-size: 15px; }
+/* A tiny picture of the theme: bar, panel and the till display. */
+.theme-swatch { width: 100%; height: 54px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line); }
+.theme-swatch i { display: block; height: 14px; }
+.theme-swatch u { display: flex; height: 40px; padding: 5px; gap: 5px; text-decoration: none; }
+.theme-swatch u s { display: block; flex: 1; border-radius: 3px; text-decoration: none; }
+.sw-light i { background: #14211d; }
+.sw-light u { background: #f6f3ec; }
+.sw-light u s:first-child { background: #ffffff; border: 1px solid #ded9cc; }
+.sw-light u s:last-child { background: #14211d; }
+.sw-dark i { background: #0a0f0d; }
+.sw-dark u { background: #121917; }
+.sw-dark u s:first-child { background: #1a2320; border: 1px solid #2e3a35; }
+.sw-dark u s:last-child { background: #116b4f; }
+.sw-match { display: flex; }
+.sw-match > span { flex: 1; min-width: 0; }
+.sw-match > span:first-child { border-right: 1px solid var(--line); }
+
+/* ---- Toasts ---- */
+.toasts {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 100;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.toast {
+  padding: 12px 20px; border-radius: var(--r-md); font-size: 16px; font-weight: var(--w-strong); cursor: pointer;
+  background: var(--bar); color: var(--bar-ink); box-shadow: var(--shadow-md); max-width: 80vw;
+}
+.toast-error { background: var(--danger); color: var(--danger-ink); }
+
+/* ---- Login & first-run setup ---- */
+.login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bar); padding: 24px;
+}
+.login-card {
+  background: var(--panel); border-radius: var(--r-lg); padding: 28px;
+  width: min(440px, 94vw); max-height: 94vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.setup-card { width: min(580px, 94vw); }
+.license-code input { font-family: var(--mono); font-size: 18px; }
+.login-store { margin: 0; font-size: 26px; text-align: center; letter-spacing: -0.3px; }
+.login-device { text-align: center; margin: 2px 0 18px; }
+.login-version { text-align: center; font-size: 12px; margin: 18px 0 0; }
+.login-prompt { font-size: 17px; text-align: center; margin: 0 0 12px; }
+.login-users { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.login-user {
+  font: inherit; color: var(--ink); display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--panel); cursor: pointer; min-width: 0;
+}
+.login-user:hover { border-color: var(--primary); background: var(--primary-tint); }
+.login-user:disabled { opacity: 0.5; cursor: default; }
+.login-user-text { min-width: 0; }
+.login-user-name { display: block; font-weight: var(--w-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.login-user-role { font-size: 13px; color: var(--muted); }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  background: var(--primary-tint); color: var(--primary-hover); font-weight: var(--w-strong);
+  display: flex; align-items: center; justify-content: center;
+}
+.avatar-admin { background: var(--till-bg); color: var(--till-ink); }
+.login-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.login-error { margin-top: 14px; }
+
+/* ---- PIN pad ---- */
+.pinpad { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 10px 0; }
+.pin-display { display: flex; gap: 12px; }
+.pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); background: transparent; }
+.pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+.pin-grid { display: grid; grid-template-columns: repeat(3, 84px); gap: 10px; }
+.pin-key {
+  font: inherit; height: 64px; font-size: 24px; font-weight: var(--w-strong); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--panel); cursor: pointer;
+}
+.pin-key:hover { background: var(--panel-2); border-color: var(--muted); }
+.pin-key:active { background: var(--primary-tint); }
+.pin-key:disabled { opacity: 0.5; cursor: default; }
+.pin-key-soft { font-size: 14px; font-weight: 400; color: var(--muted); }
+
+/* ---- Small screens (a 1366 x 768 store PC) ---- */
+@media (max-width: 1400px) {
+  .cashier { grid-template-columns: 1fr 400px; }
+  .brand { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+  .topbar { gap: 10px; }
+  .tab { padding: 0 12px; }
+}
+@media (max-height: 800px) {
+  .till-amount { font-size: 40px; }
+  .cart-actions .btn { min-height: 54px; }
+  .cart-line { padding: 8px 4px; }
+}
+
+/* ---- Analytics ------------------------------------------------------------
+   Charts never name a colour here: they use the --chart-* and --heat-* tokens
+   defined at the top, which are set again for dark mode. */
+
+.analytics { display: flex; flex-direction: column; gap: 14px; }
+
+/* Filters sit in one row above everything they scope. */
+.period-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn-chosen {
+  background: var(--primary); color: var(--primary-ink); border-color: var(--primary);
+  font-weight: var(--w-strong);
+}
+.btn-chosen:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+/* Period buttons and "Show as table" are tapped like any other button. */
+.period-row .btn-small, .chart-toggle { min-height: var(--target); }
+/* In a narrow card the toggle was wrapping onto two lines. */
+.chart-toggle { white-space: nowrap; flex: none; }
+.custom-dates { display: inline-flex; align-items: center; gap: 8px; }
+/* Refresh sits at the far end of the period buttons, apart from the choices. */
+.period-refresh { margin-left: auto; min-width: 10ch; }
+.custom-dates input { min-height: var(--target); padding: 0 10px; }
+.period-words { margin: 0; font-size: 15px; }
+
+/* New figures replace old ones in place: dimmed, never a jumping skeleton. */
+.analytics-body { display: flex; flex-direction: column; gap: 14px; }
+.analytics-body.is-loading { opacity: 0.55; }
+.empty-note {
+  margin: 0; padding: 16px; text-align: center; color: var(--muted);
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+
+.tile-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.tile { gap: 2px; padding: 10px 14px; }
+.tile-hero { flex: 1.7; }
+.tile-hero .stat-value { font-size: 36px; line-height: 1.15; }
+/* Second row: things to watch, quieter so the first row leads. */
+.tile-row-minor .stat-value { font-size: 20px; }
+.tile-delta { font-size: 13px; font-weight: var(--w-label); }
+.tile-good { color: var(--ok); }
+.tile-bad { color: var(--danger); }
+.tile-flat { color: var(--muted); }
+.tile-note { font-size: 13px; color: var(--muted); }
+
+.chart-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 14px;
+}
+.chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.chart-title { margin: 0; font-size: 16px; }
+.chart-hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.chart-table-wrap { margin-top: 10px; max-height: 320px; overflow: auto; }
+.chart-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+
+/* ---- Plot area ---- */
+.chart-body { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; margin-top: 12px; }
+.chart-y {
+  display: flex; flex-direction: column; justify-content: space-between;
+  height: 200px; text-align: right;
+}
+.chart-y-tick { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1; }
+.chart-plot { position: relative; height: 200px; }
+.chart-grid-line {
+  position: absolute; left: 0; right: 0; height: 1px;
+  background: var(--chart-grid); pointer-events: none;
+}
+.chart-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+.chart-bar-slot {
+  position: relative; height: 100%; padding: 0; border: 0; background: transparent;
+  display: flex; align-items: flex-end; justify-content: center; cursor: default;
+}
+/* Square at the baseline, rounded at the data end. */
+.chart-bar {
+  display: block; background: var(--chart-cash);
+  border-radius: 4px 4px 0 0; min-height: 2px;
+}
+.chart-bar-on { filter: brightness(1.15); }
+.chart-bar-value {
+  position: absolute; font-size: 13px; font-weight: var(--w-strong); color: var(--ink);
+  white-space: nowrap;
+}
+.chart-x { grid-column: 2; display: flex; margin-top: 6px; }
+.chart-x-ends { justify-content: space-between; }
+.chart-x-tick {
+  font-size: 13px; color: var(--muted); text-align: center;
+  overflow: hidden; white-space: nowrap;
+}
+.chart-x-tick[data-hide="1"] { visibility: hidden; }
+
+.chart-svg { display: block; overflow: visible; }
+.chart-line {
+  fill: none; stroke: var(--chart-cash); stroke-width: 2;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.chart-area { fill: var(--chart-cash); opacity: 0.1; stroke: none; }
+.chart-crosshair { stroke: var(--line-strong); stroke-width: 1; }
+/* A surface ring keeps the dot legible where it sits on the line. */
+.chart-dot { fill: var(--chart-cash); stroke: var(--panel); stroke-width: 2; }
+
+.chart-tip {
+  position: absolute; transform: translate(-50%, -100%); z-index: 5;
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 6px 10px; pointer-events: none; white-space: nowrap;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  box-shadow: var(--shadow-md); font-size: 13px;
+}
+.chart-tip strong { font-size: 14px; }
+.chart-tip span { color: var(--muted); }
+
+/* ---- Busiest times grid ---- */
+.heat-wrap { margin-top: 12px; }
+.heat { display: grid; gap: 2px; align-items: center; }
+.heat-col-label, .heat-row-label { font-size: 13px; color: var(--muted); }
+.heat-row-label { padding-right: 6px; text-align: right; }
+/* Only every third hour is named, so a label may spill over its quiet neighbours. */
+.heat-col-label { text-align: center; white-space: nowrap; overflow: visible; }
+.heat-cell {
+  height: 20px; min-width: 0; padding: 0; border: 0; border-radius: 3px;
+  background: var(--heat-0); cursor: default;
+}
+.heat-cell:hover, .heat-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.heat-cell[data-step="1"], .heat-key[data-step="1"] { background: var(--heat-1); }
+.heat-cell[data-step="2"] { background: var(--heat-2); }
+.heat-cell[data-step="3"], .heat-key[data-step="3"] { background: var(--heat-3); }
+.heat-cell[data-step="4"] { background: var(--heat-4); }
+.heat-cell[data-step="5"], .heat-key[data-step="5"] { background: var(--heat-5); }
+.heat-legend {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 10px 0 0; font-size: 13px; color: var(--muted);
+}
+.heat-key { width: 16px; height: 12px; border-radius: 3px; display: inline-block; }
+.heat-readout { margin-left: auto; color: var(--ink); }
+
+/* ---- Ranked bars (sales by category) ----
+   Sideways, because these are named things being ranked, not a sequence. The
+   name sits on the same line as its bar, so nothing has to be read on its side. */
+.ranked { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.ranked-row {
+  display: grid; grid-template-columns: minmax(0, 7.5rem) 1fr auto;
+  align-items: center; gap: 10px;
+}
+.ranked-label {
+  font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ranked-track { background: var(--chart-track); border-radius: 4px; height: 20px; }
+/* Square where it starts, rounded at the data end, like every other bar here. */
+.ranked-fill {
+  display: block; height: 100%; min-width: 2px;
+  background: var(--chart-cash); border-radius: 0 4px 4px 0;
+}
+.ranked-value {
+  font-size: 14px; font-weight: var(--w-strong);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ranked-more { margin: 4px 0 0; font-size: 13px; }
+
+/* The "save as spreadsheet" line under the period buttons. */
+.export-row { align-items: center; gap: 10px; margin: 2px 0 6px; font-size: 13px; }
+
+/* A heading inside a card, under something else. */
+.sub-head { margin: 18px 0 0; font-size: 15px; font-weight: var(--w-strong); }
+
+/* Sort buttons sit in the card's heading row, beside the title. */
+.sort-row { display: flex; align-items: center; gap: 6px; font-size: 13px; flex: none; }
+/* The heading text gives way first, so the three sort buttons stay on one line. */
+.chart-head > div { min-width: 0; }
+/* One figure above a table, e.g. the money tied up in slow movers. */
+.stat-line { margin: 12px 0 4px; font-size: 15px; }
+/* A name in a table that opens something else. Reads as text, acts as a link. */
+.link-button {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--primary);
+  text-align: left; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link-button:hover { text-decoration-thickness: 2px; }
+
+/* ---- Cash / GCash split ---- */
+.split-bar { display: flex; gap: 2px; height: 28px; margin-top: 14px; }
+.split-seg {
+  display: flex; align-items: center; border-radius: 4px; overflow: visible;
+  min-width: 4px;
+}
+.seg-cash { background: var(--chart-cash); color: var(--chart-cash-ink); }
+.seg-gcash { background: var(--chart-gcash); color: var(--chart-gcash-ink); }
+/* Text inside a filled block is white or near-black by the fill, never the
+   series colour and never the page's ink. */
+.split-seg-text {
+  padding: 0 10px; font-size: 13px; font-weight: var(--w-strong); color: inherit;
+  white-space: nowrap;
+}
+/* The legend swatch is a mark, so it keeps the fill but carries no text. */
+.swatch.seg-cash, .swatch.seg-gcash { color: inherit; }
+.split-legend { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 18px; }
+.split-legend li { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+@media (max-width: 1100px) {
+  .chart-pair { grid-template-columns: 1fr; }
+}
+
+/* ---- Settings: a side menu, one section at a time -------------------------
+   The screen used to be one 1,900px scroll with the Save button stranded in
+   the middle of it, above things that save themselves. */
+
+/* The third column is empty on purpose: it balances the menu, so the section
+   in the middle is centred on the screen and not merely centred in whatever
+   space the menu left over. */
+.settings-layout {
+  display: grid; grid-template-columns: 210px minmax(0, 1fr) 210px;
+  gap: 14px; align-items: start;
+}
+.settings-nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; }
+.settings-nav-item {
+  display: flex; align-items: center; gap: 8px;
+  text-align: left; padding: 11px 14px; min-height: var(--target);
+  border: 1px solid transparent; border-radius: var(--r-sm);
+  background: transparent; color: var(--ink); font: inherit; cursor: pointer;
+}
+.settings-nav-item:hover { background: var(--panel-2); }
+.settings-nav-item.on {
+  background: var(--panel); border-color: var(--line);
+  font-weight: var(--w-strong); box-shadow: var(--shadow-md);
+}
+/* A dot beside a section still holding something unsaved. */
+.settings-nav-item .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-left: auto;
+}
+/* The menu stays at the side; the section itself sits in a centred column
+   rather than stretching to the right edge. A full-width panel put a 900px
+   box around a three-character receipt prefix and left the eye travelling
+   much further than the content needed. */
+.settings-pane {
+  grid-column: 2; min-width: 0; width: 100%; max-width: 760px;
+  margin-inline: auto;
+}
+.settings-pane > h3:first-child { margin-top: 0; }
+
+/* Says, beside the heading or the control, that there is nothing to save. */
+.saved-now {
+  font-style: normal; font-size: 12px; font-weight: var(--w-label);
+  color: var(--muted); background: var(--badge-bg);
+  padding: 2px 8px; border-radius: 999px; margin-left: 8px; white-space: nowrap;
+}
+
+/* Only on screen when something really is unsaved. */
+.save-bar {
+  grid-column: 2; position: sticky; bottom: 12px; z-index: 20;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: var(--r-md);
+  background: var(--bar); color: var(--bar-ink); box-shadow: var(--shadow-lg);
+}
+.save-bar > span { font-weight: var(--w-label); margin-right: auto; }
+.save-bar .btn { background: transparent; color: var(--bar-ink); border-color: var(--bar-line); }
+.save-bar .btn:hover { background: var(--bar-2); }
+.save-bar .btn-primary {
+  background: var(--primary); border-color: var(--primary); color: var(--primary-ink);
+}
+.save-bar .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+/* Too narrow to spare a balancing column: the menu becomes a row on top. */
+@media (max-width: 1150px) {
+  .settings-layout { grid-template-columns: 1fr; }
+  .settings-nav { flex-direction: row; flex-wrap: wrap; position: static; }
+  .settings-pane, .save-bar { grid-column: 1; }
+}
+
+/* ---- Pager ----------------------------------------------------------------
+   Hidden entirely when a list fits on one page (see Pager.tsx). */
+.pager {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.pager-count { color: var(--muted); font-size: 13px; margin-right: auto; }
+.pager-page { font-size: 13px; font-weight: var(--w-label); white-space: nowrap; }
+.pager .btn { min-height: var(--target); }
+
+/* ---- Step 7: Android tablet touch layer ----
+   EVERYTHING in this block sits under :root[data-platform="tablet"]. That mark
+   is put on the page only on Android (index.html), and by the visual harness
+   with &tablet=1, so the Windows PC never matches a single rule below and looks
+   exactly as it did before Step 7. Do not add an unscoped rule here, and do not
+   change an earlier rule for the tablet's sake: override it from in here.
+
+   What this layer does (ticket T7-05, landscape only per decision T7-D2):
+   - a finger, not a mouse: --target goes from 44px to 56px, so everything that
+     is built on --target grows with it; the controls that had their own smaller
+     height are lifted to it, with at least 8px between neighbouring targets;
+   - nothing depends on hover: every hover-only press effect gets a matching
+     :active, and the "stuck hover" a tap leaves behind on cards is cleared;
+   - the page keeps clear of Android's status bar and navigation bar;
+   - the app's own number pad (components/NumberPad.tsx) is styled here.
+   Colours and weights are the same tokens as everywhere else: no literal colour. */
+
+:root[data-platform="tablet"] {
+  --target: 56px;
+  /* Height of one number-pad key: taller on a tall screen, never under --target. */
+  --pad-key: clamp(56px, 8.5vh, 68px);
+  /* Android's bars. They are 0 until the page is allowed to draw under them
+     (viewport-fit=cover in index.html), so these are harmless on their own. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  touch-action: manipulation; /* no double-tap-to-zoom delay anywhere */
+}
+
+/* Clear of the status bar (finding F7-3). The body keeps its padding inside its
+   own height, so the app (a full-height column) is sized from 100%, not 100vh,
+   which would run over by the padding and scroll. */
+:root[data-platform="tablet"] body {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The strip behind the clock and battery takes the top bar's colour, so it reads
+   as part of the bar instead of a band of page colour above it. */
+:root[data-platform="tablet"] body::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top);
+  background: var(--bar); z-index: 2000; pointer-events: none;
+}
+:root[data-platform="tablet"] .app,
+:root[data-platform="tablet"] body.test-mode .app { height: 100%; }
+:root[data-platform="tablet"] body.test-mode { padding-top: calc(var(--testbar-h) + var(--safe-top)); }
+:root[data-platform="tablet"] .login-screen,
+:root[data-platform="tablet"] body.test-mode .login-screen { min-height: 100%; }
+:root[data-platform="tablet"] .test-mode-bar { top: var(--safe-top); }
+/* The login screen is dark to the very edge: the strips kept clear for
+   Android's bars take its colour too, instead of the page's light one. */
+:root[data-platform="tablet"] body:has(.login-screen) { background: var(--bar); }
+:root[data-platform="tablet"] .toasts { bottom: calc(18px + var(--safe-bottom)); }
+
+/* Swipe to scroll, and a swipe at the end of one pane never drags the pane under it. */
+:root[data-platform="tablet"] .screen,
+:root[data-platform="tablet"] .item-grid,
+:root[data-platform="tablet"] .cart-lines,
+:root[data-platform="tablet"] .modal,
+:root[data-platform="tablet"] .login-card,
+:root[data-platform="tablet"] .snapshot-list,
+:root[data-platform="tablet"] .chart-table-wrap,
+:root[data-platform="tablet"] .receipt-preview {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Taps respond at once, and a long press on a button does not start selecting text. */
+:root[data-platform="tablet"] button,
+:root[data-platform="tablet"] .btn,
+:root[data-platform="tablet"] select,
+:root[data-platform="tablet"] input,
+:root[data-platform="tablet"] label,
+:root[data-platform="tablet"] [role="menuitem"],
+:root[data-platform="tablet"] .snapshot-row { touch-action: manipulation; }
+:root[data-platform="tablet"] button { -webkit-user-select: none; user-select: none; }
+
+/* ---- Finger-sized controls ---- */
+/* The top bar is ONE row (T7-06; T7-05 let it wrap, which cost a second 56px
+   row on an 8-inch tablet). Its squeeze rules are in the T7-06 block at the end. */
+:root[data-platform="tablet"] .topbar { flex-wrap: nowrap; }
+:root[data-platform="tablet"] .topbar-right { flex-wrap: nowrap; justify-content: flex-end; }
+:root[data-platform="tablet"] .tabs { gap: 8px; flex-wrap: nowrap; }
+
+/* Controls that had a height of their own, smaller than --target. */
+:root[data-platform="tablet"] .topbar .btn,
+:root[data-platform="tablet"] .syncbar-alert-btn,
+:root[data-platform="tablet"] .btn-small,
+:root[data-platform="tablet"] .btn-remove,
+:root[data-platform="tablet"] .user-menu-item,
+:root[data-platform="tablet"] .who,
+:root[data-platform="tablet"] .link-button { min-height: var(--target); }
+:root[data-platform="tablet"] .who { justify-content: center; padding: 4px 10px; }
+:root[data-platform="tablet"] .link-button { display: inline-flex; align-items: center; }
+:root[data-platform="tablet"] .btn-remove { padding: 0 14px; }
+:root[data-platform="tablet"] .cart-actions .btn { min-height: 60px; }
+:root[data-platform="tablet"] .method button { min-height: 60px; }
+
+/* Text boxes and drop-downs: 18px stops Android zooming in on focus and reads at arm's length. */
+:root[data-platform="tablet"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-platform="tablet"] select { font-size: 18px; min-height: var(--target); padding: 0 14px; }
+:root[data-platform="tablet"] .search { min-height: 60px !important; }
+:root[data-platform="tablet"] .discount-row select,
+:root[data-platform="tablet"] .discount-input { min-height: var(--target) !important; }
+:root[data-platform="tablet"] .discount-input { width: 112px; }
+:root[data-platform="tablet"] .discount-row select { padding: 0 10px !important; min-width: 72px; }
+/* The "F2" label sits over the end of the search box: a tap there must reach the box. */
+:root[data-platform="tablet"] .search-wrap kbd { pointer-events: none; }
+:root[data-platform="tablet"] .field { margin: 14px 0; }
+:root[data-platform="tablet"] input[type="checkbox"] { width: 28px; height: 28px; }
+:root[data-platform="tablet"] .check,
+:root[data-platform="tablet"] .check-row,
+:root[data-platform="tablet"] .snapshot-row { min-height: var(--target); }
+:root[data-platform="tablet"] .check-row { gap: 12px; }
+:root[data-platform="tablet"] .snapshot-row { align-items: center; padding: 8px 0; gap: 12px; }
+
+/* Cart: bigger steppers (they follow --target), the quantity is a button, and
+   the neighbours are at least 8px apart. */
+:root[data-platform="tablet"] .cart-line-controls { gap: 8px; }
+:root[data-platform="tablet"] .qty-tap {
+  font: inherit; font-size: 20px; font-weight: var(--w-strong); color: var(--ink);
+  min-height: var(--target); min-width: 64px; padding: 0 8px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  background: var(--panel-2); cursor: pointer;
+}
+
+/* Rows, lists, tabs and the account menu. */
+:root[data-platform="tablet"] .table th,
+:root[data-platform="tablet"] .table td { padding: 12px; }
+:root[data-platform="tablet"] .table tbody tr { height: var(--target); }
+:root[data-platform="tablet"] .held-row { min-height: var(--target); }
+:root[data-platform="tablet"] .held-row .btn + .btn,
+:root[data-platform="tablet"] .row-actions .btn + .btn { margin-left: 8px; }
+:root[data-platform="tablet"] .subtabs,
+:root[data-platform="tablet"] .setup-modes,
+:root[data-platform="tablet"] .settings-nav { gap: 8px; }
+:root[data-platform="tablet"] .sort-row { gap: 8px; }
+:root[data-platform="tablet"] .user-menu-pop { display: flex; flex-direction: column; gap: 8px; min-width: 240px; }
+:root[data-platform="tablet"] .user-menu-item { font-size: 16px; }
+:root[data-platform="tablet"] .user-menu-sep { margin: 0 4px; }
+:root[data-platform="tablet"] .toast { font-size: 18px; padding: 14px 22px; min-height: var(--target); }
+:root[data-platform="tablet"] .modal-actions { gap: 12px; }
+
+/* ---- No hover on a tablet ----
+   A tap leaves :hover "stuck" on whatever was touched last. On a plain button
+   that is invisible, but on a card it looks like a selection, so for a touch-only
+   screen the hover look is taken back off the cards and rows. The real press
+   feedback is the :active block below. */
+@media (hover: none) {
+  :root[data-platform="tablet"] .item-card:not(.low):not(.out):not(:active):hover { border-color: var(--line); background: var(--panel); }
+  :root[data-platform="tablet"] .item-card.out:hover { border-color: var(--line); }
+  :root[data-platform="tablet"] .login-user:hover { border-color: var(--line); background: var(--panel); }
+  :root[data-platform="tablet"] .theme-choice:not(.on):not(:active):hover { border-color: var(--line-strong); }
+  :root[data-platform="tablet"] .settings-nav-item:not(.on):not(:active):hover { background: transparent; }
+  :root[data-platform="tablet"] .user-menu-item:hover { background: transparent; }
+  :root[data-platform="tablet"] .who:not(.who-open):not(:active):hover { background: transparent; }
+  :root[data-platform="tablet"] .table tbody tr:not(.row-alarm):hover td { background: transparent; }
+  :root[data-platform="tablet"] .table tbody tr.row-alarm:hover td { background: var(--row-alarm); }
+  :root[data-platform="tablet"] .pin-key:hover { background: var(--panel); border-color: var(--line-strong); }
+}
+
+/* ---- Press feedback ----
+   Every control whose only response was a :hover colour gets the same colour
+   while it is held down. (.item-card and .pin-key already had their own :active.)
+   Disabled buttons never react. Written after the hover block above so a press
+   always wins over a stuck hover. */
+:root[data-platform="tablet"] .tab:not(.active):active { background: var(--bar-2); color: var(--bar-ink); }
+:root[data-platform="tablet"] .subtabs .tab:not(.active):active,
+:root[data-platform="tablet"] .setup-modes .tab:not(.active):active { background: var(--panel-2); color: var(--ink); }
+:root[data-platform="tablet"] .btn:not(:disabled):active { background: var(--panel-2); border-color: var(--muted); }
+:root[data-platform="tablet"] .topbar .btn:not(:disabled):active { background: var(--bar-2); border-color: var(--bar-muted); }
+:root[data-platform="tablet"] .save-bar .btn:not(:disabled):active { background: var(--bar-2); }
+:root[data-platform="tablet"] .btn-primary:not(:disabled):active,
+:root[data-platform="tablet"] .btn-chosen:not(:disabled):active,
+:root[data-platform="tablet"] .save-bar .btn-primary:not(:disabled):active { background: var(--primary-hover); border-color: var(--primary-hover); }
+:root[data-platform="tablet"] .btn-gcash:not(:disabled):active { background: var(--gcash-hover); border-color: var(--gcash-hover); }
+:root[data-platform="tablet"] .btn-danger:not(:disabled):active { background: var(--danger-tint); border-color: var(--danger); }
+:root[data-platform="tablet"] .btn-ghost:not(:disabled):active { background: var(--panel-2); color: var(--ink); }
+:root[data-platform="tablet"] .step:active { background: var(--panel-2); border-color: var(--muted); }
+:root[data-platform="tablet"] .qty-tap:active { background: var(--primary-tint); border-color: var(--primary); }
+:root[data-platform="tablet"] .btn-remove:active { color: var(--danger); background: var(--danger-tint); }
+:root[data-platform="tablet"] .who:active { background: var(--bar-2); }
+:root[data-platform="tablet"] .user-menu-item:active { background: var(--tab-active-bg); }
+:root[data-platform="tablet"] .method button:not(.on-cash):not(.on-gcash):active { background: var(--panel-2); }
+:root[data-platform="tablet"] .theme-choice:active { border-color: var(--primary); }
+:root[data-platform="tablet"] .login-user:not(:disabled):active { border-color: var(--primary); background: var(--primary-tint); }
+:root[data-platform="tablet"] .settings-nav-item:active { background: var(--panel-2); }
+:root[data-platform="tablet"] .link-button:active { text-decoration-thickness: 2px; opacity: 0.75; }
+:root[data-platform="tablet"] .pin-key:not(:disabled):active { background: var(--primary-tint); }
+
+/* ---- The number pad (NumberPad.tsx; tablet only) ----
+   Four columns: digits on the left three, Delete / Clear (and the green key
+   that applies the number, when there is one) down the right. Keys reuse the
+   PIN pad's look (.pin-key), taller to a finger and with 8px between them. */
+:root[data-platform="tablet"] .numpad { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+:root[data-platform="tablet"] .numpad-display {
+  display: flex; align-items: baseline; justify-content: flex-end; gap: 6px;
+  min-height: 64px; padding: 8px 16px; overflow: hidden;
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  background: var(--panel-2); color: var(--ink);
+  font-size: 32px; font-weight: var(--w-strong); font-variant-numeric: tabular-nums;
+}
+:root[data-platform="tablet"] .numpad-value.empty { color: var(--placeholder); font-weight: 400; }
+:root[data-platform="tablet"] .numpad-affix { color: var(--muted); font-size: 22px; font-weight: var(--w-label); }
+:root[data-platform="tablet"] .numpad-hint { margin: 0 0 12px; }
+:root[data-platform="tablet"] .numpad-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, var(--pad-key)); gap: 8px;
+}
+:root[data-platform="tablet"] .numpad-key { height: auto; width: 100%; font-size: 26px; padding: 0; }
+:root[data-platform="tablet"] .numpad-key.pin-key-soft { font-size: 18px; font-weight: var(--w-label); }
+:root[data-platform="tablet"] .numpad-key-back,
+:root[data-platform="tablet"] .numpad-key-clear { grid-column: 4; }
+:root[data-platform="tablet"] .numpad-key-back { grid-row: 1 / span 2; font-size: 26px; }
+:root[data-platform="tablet"] .numpad-key-clear { grid-row: 3 / span 2; }
+/* With the green key present, Delete and Clear take one row each above it. */
+:root[data-platform="tablet"] .numpad.has-enter .numpad-key-back { grid-row: 1; }
+:root[data-platform="tablet"] .numpad.has-enter .numpad-key-clear { grid-row: 2; }
+:root[data-platform="tablet"] .numpad-key-enter {
+  grid-column: 4; grid-row: 3 / span 2; padding: 0 6px; line-height: 1.15;
+  font-size: 18px; font-weight: var(--w-strong);
+  background: var(--primary); border-color: var(--primary); color: var(--primary-ink);
+}
+:root[data-platform="tablet"] .numpad-key-enter:hover,
+:root[data-platform="tablet"] .numpad-key-enter:not(:disabled):active { background: var(--primary-hover); border-color: var(--primary-hover); }
+:root[data-platform="tablet"] .numpad-key-enter:disabled { opacity: 0.45; }
+
+/* The payment dialog: the cash details on the left, the number pad on the right. */
+:root[data-platform="tablet"] .pay-split {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 16px; align-items: start;
+}
+:root[data-platform="tablet"] .pay-split .numpad { margin-top: 12px; }
+
+/* A short screen (an 8-inch tablet at higher density): keep the pad and the cart footer compact. */
+/* (was @media (max-height: 700px); now keyed on data-compact, set once from the
+   SCREEN size in index.html, so the on-screen keyboard can never switch it on) */
+:root[data-platform="tablet"][data-compact] { --pad-key: 56px; }
+:root[data-platform="tablet"][data-compact] .numpad-display { min-height: 56px; font-size: 28px; }
+:root[data-platform="tablet"][data-compact] .till { padding: 8px 14px 10px; }
+:root[data-platform="tablet"][data-compact] .till-amount { font-size: 36px; }
+
+
+/* ---- Step 7, T7-06: the cashier screen on the tablet ----
+   Still ONLY under :root[data-platform="tablet"]; the PC never matches any of it.
+   1. the top bar is one row;  2. a compact cart on short screens;
+   3. every dialog fits the screen, with its buttons pinned at the bottom;
+   4. no keyboard-shortcut badges;  5. (focus is TSX)  6. a tap on a sync chip
+   (SyncBar.tsx);  7. the Print Receipt note. */
+
+/* 1. Top bar: one row, at 962px wide and up. The store name gives way first
+   (ellipsis); the tabs and the status never wrap. */
+:root[data-platform="tablet"] .topbar { gap: 8px; padding: 6px 10px; }
+:root[data-platform="tablet"] .brand {
+  font-size: 16px; margin-right: 0; min-width: 0; max-width: 240px;
+  /* A big shrink factor: the store name gives up room long before the tabs or
+     the status do (a flex item shrinks in proportion to factor x width). */
+  flex: 0 100 auto;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+:root[data-platform="tablet"] .tabs { flex: none; }
+:root[data-platform="tablet"] .tab { padding: 0 8px; }
+:root[data-platform="tablet"] .topbar-right { gap: 8px; min-width: 0; }
+:root[data-platform="tablet"] .syncbar { gap: 6px; min-width: 0; }
+/* If a warning chip joins the row, the "synced 5 min ago" text is what shortens. */
+:root[data-platform="tablet"] .syncbar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-platform="tablet"] .topbar .chip { padding: 4px 9px; }
+:root[data-platform="tablet"] .topbar .btn { padding: 0 10px; }
+:root[data-platform="tablet"] .who { padding: 4px 6px; }
+/* "admin · Counter 1" stays on one line: it must not wrap its last word. */
+:root[data-platform="tablet"] .who-role { white-space: nowrap; }
+/* The account button (lock, log out) must never be pushed off the edge: it keeps
+   its size, and if the bar is still too full the sync area gives way (clips). */
+:root[data-platform="tablet"] .user-menu { flex: none; }
+:root[data-platform="tablet"] .topbar-right { flex: 0 1 auto; }
+:root[data-platform="tablet"] .syncbar { overflow: hidden; flex: 0 1 auto; }
+
+/* 6. A sync chip you can tap (SyncBar.tsx renders these as buttons on the
+   tablet only). The look stays a small pill or plain text; the tap area is
+   made 56px tall by an invisible layer around it, so the bar does not grow. */
+:root[data-platform="tablet"] .sync-tap {
+  position: relative; border: 0; font-family: inherit; line-height: inherit; cursor: pointer;
+}
+:root[data-platform="tablet"] .sync-tap::after { content: ""; position: absolute; inset: -15px -2px; }
+/* A text one clips its own overflow (ellipsis), which would clip that invisible
+   layer, so it is simply as tall as the bar's other buttons instead. */
+:root[data-platform="tablet"] button.syncbar-text.sync-tap { background: none; padding: 0 2px; text-align: left; min-height: var(--target); }
+:root[data-platform="tablet"] button.syncbar-text.sync-tap::after { content: none; }
+:root[data-platform="tablet"] button.syncbar-alert.sync-tap { font-size: 13px; }
+
+/* 4. No keyboard hints on a touch screen (the keys themselves still work). */
+:root[data-platform="tablet"] kbd { display: none; }
+/* The F2 label is gone, so the search box does not need room kept for it. */
+:root[data-platform="tablet"] .search-wrap .search { padding-right: 14px !important; }
+
+/* 3. Dialogs fit the screen. The backdrop keeps clear of Android's bars, the
+   dialog is a column (title fixed, body scrolls) and the row of buttons sticks
+   to the bottom of the body, so Cancel / Complete sale are never cut off. */
+:root[data-platform="tablet"] .modal-backdrop {
+  padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 8px) calc(var(--safe-bottom) + 8px) calc(var(--safe-left) + 8px);
+}
+:root[data-platform="tablet"] body.test-mode .modal-backdrop {
+  padding-top: calc(var(--testbar-h) + var(--safe-top) + 8px);
+}
+/* When Android's keyboard is up (it sits over the app, see index.html), the
+   dialog keeps to the space above it, so its buttons stay in view. */
+:root[data-platform="tablet"] .modal-backdrop {
+  padding-bottom: calc(max(var(--safe-bottom), var(--kb-h, 0px)) + 8px);
+}
+:root[data-platform="tablet"] .modal { display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
+:root[data-platform="tablet"] .modal-head { flex: none; }
+/* The small side padding (and equal negative margin) keeps the green focus ring
+   of a field at the edge from being clipped by the scrolling box. */
+:root[data-platform="tablet"] .modal-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 6px 0; margin: 0 -6px;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+:root[data-platform="tablet"] .modal-actions {
+  position: sticky; bottom: 0; z-index: 2; background: var(--panel);
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+
+/* 7. The plain note under a button that is not available yet. */
+:root[data-platform="tablet"] .modal-actions-note { flex: 1 0 100%; order: 3; margin: 0; text-align: right; font-size: 14px; }
+
+/* Short screens (an 8-inch tablet, 600px tall): everything above is made to
+   fit without scrolling where it can, and scrolls with its buttons pinned where it cannot. */
+/* (was @media (max-height: 700px); now keyed on data-compact, set once from the
+   SCREEN size in index.html, so the on-screen keyboard can never switch it on) */
+/* 2. Cart: a wider cart panel, and each line is ONE row of
+   name | - qty + | line total | Remove, 48px controls, so three lines show
+   together with the totals and the Checkout buttons. */
+:root[data-platform="tablet"][data-compact] .cashier { grid-template-columns: minmax(0, 1fr) clamp(400px, 50vw, 480px); }
+:root[data-platform="tablet"][data-compact] .cashier .panel { padding: 10px; }
+:root[data-platform="tablet"][data-compact] .cart-head { padding-bottom: 8px; }
+:root[data-platform="tablet"][data-compact] .cart-line {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto auto;
+  align-items: center; column-gap: 6px; padding: 3px 0;
+}
+/* The two wrappers step aside, so all six pieces sit in one row of the line. */
+:root[data-platform="tablet"][data-compact] .cart-line-top,
+:root[data-platform="tablet"][data-compact] .cart-line-controls { display: contents; }
+:root[data-platform="tablet"][data-compact] .cart-line-name { order: 1; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+:root[data-platform="tablet"][data-compact] .cart-line-controls > .step:first-child { order: 2; }
+:root[data-platform="tablet"][data-compact] .cart-line-controls > .qty { order: 3; }
+:root[data-platform="tablet"][data-compact] .cart-line-controls > .step:nth-child(3) { order: 4; }
+:root[data-platform="tablet"][data-compact] .cart-line-top > .line-total { order: 5; min-width: 64px; text-align: right; font-size: 16px; }
+:root[data-platform="tablet"][data-compact] .cart-line-controls > .btn-remove { order: 6; }
+:root[data-platform="tablet"][data-compact] .cart-line .step { width: 48px; height: 48px; }
+:root[data-platform="tablet"][data-compact] .cart-line .qty-tap { min-width: 52px; min-height: 48px; height: 48px; padding: 0 4px; }
+:root[data-platform="tablet"][data-compact] .cart-line .btn-remove { min-height: 48px; height: 48px; margin-left: 0; padding: 0 8px; }
+/* Totals and buttons sit a little closer. */
+:root[data-platform="tablet"][data-compact] .cart-footer { padding-top: 6px; }
+:root[data-platform="tablet"][data-compact] .cart-footer .row { margin: 2px 4px; }
+:root[data-platform="tablet"][data-compact] .till { margin-top: 6px; }
+:root[data-platform="tablet"][data-compact] .cart-actions { margin-top: 6px; }
+:root[data-platform="tablet"][data-compact] .cart-actions .btn { min-height: 56px; }
+
+/* 3. Dialogs: tighter, so Payment fits whole at 600px. */
+:root[data-platform="tablet"][data-compact] .modal { padding: 12px 16px; }
+:root[data-platform="tablet"][data-compact] .modal-head { margin-bottom: 4px; }
+:root[data-platform="tablet"][data-compact] .modal-actions { margin-top: 8px; padding-top: 8px; }
+:root[data-platform="tablet"][data-compact] .due { padding: 8px 16px; }
+:root[data-platform="tablet"][data-compact] .due b { font-size: 30px; }
+:root[data-platform="tablet"][data-compact] .method { margin: 8px 0 0; }
+:root[data-platform="tablet"][data-compact] .method button { min-height: 56px; }
+:root[data-platform="tablet"][data-compact] .modal .field { margin: 8px 0; }
+:root[data-platform="tablet"][data-compact] .quick-cash { margin: 6px 0; }
+:root[data-platform="tablet"][data-compact] .change { margin-top: 8px; padding: 8px 16px; }
+:root[data-platform="tablet"][data-compact] .pay-split { gap: 12px; }
+:root[data-platform="tablet"][data-compact] .pay-split .numpad { margin-top: 8px; }
+:root[data-platform="tablet"][data-compact] .numpad { gap: 8px; }
+:root[data-platform="tablet"][data-compact] .numpad-hint { margin-bottom: 8px; }
+:root[data-platform="tablet"][data-compact] .modal .pinpad { gap: 8px; margin: 6px 0; }
+:root[data-platform="tablet"][data-compact] .modal .pin-grid { gap: 8px; }
+:root[data-platform="tablet"][data-compact] .modal .pin-grid .pin-key { height: 56px; }
+/* Sale complete: the tick and the receipt number share a line. */
+:root[data-platform="tablet"][data-compact] .done-head { display: flex; align-items: center; justify-content: center; gap: 12px; padding-bottom: 8px; }
+:root[data-platform="tablet"][data-compact] .done-head p { margin: 0; font-size: 16px; }
+:root[data-platform="tablet"][data-compact] .done-change { padding: 10px 14px; }
+:root[data-platform="tablet"][data-compact] .receipt-preview { max-height: 30vh; margin-top: 8px; }
+
+
+/* ---- Step 7, T7-07: Inventory, Analytics, Staff, Activity, Settings on the tablet ----
+   Still ONLY under :root[data-platform="tablet"]; the PC never matches any of it.
+   1. full pages make room for Android's keyboard (finding F7-20);
+   2. (no rule) every table here fits at 962px once item 3 is done, checked by
+      screenshot. A blanket overflow on .panel was tried and removed: it made each
+      card a scroll box, which broke the sticky table headers and reached into
+      the cashier panels. Chart tables already scroll in .chart-table-wrap;
+   3. the 8-inch layout drops the Barcode column (it is still in the edit form). */
+
+/* 1. The keyboard sits over the app (index.html). While it is up, a page gets
+   that much extra room at its foot, so the box being typed in can be scrolled
+   above it (index.html does the scrolling). Not the cashier screen, which fills
+   the screen exactly and keeps its scan box free of the keyboard (T7-06). */
+:root[data-platform="tablet"] .screen:not(:has(.cashier)) {
+  padding-bottom: calc(12px + var(--kb-h, 0px));
+}
+/* Settings' "Unsaved changes" bar is deliberately NOT lifted above the keyboard:
+   on an 8-inch tablet only ~150px shows above it, and the bar would cover the
+   very box being typed in. It stays at the foot of the page, under the keyboard,
+   and is back in view the moment the keyboard closes (checked on E3). */
+
+/* 3. On an 8-inch tablet the Barcode column gives way. */
+:root[data-platform="tablet"][data-compact] .col-barcode { display: none; }
+/* Row buttons keep 8px between them but sit a little tighter to the edge. */
+:root[data-platform="tablet"][data-compact] .table th,
+:root[data-platform="tablet"][data-compact] .table td { padding: 10px 8px; }
+:root[data-platform="tablet"][data-compact] .row-actions { white-space: nowrap; }
+/* A folder path on Android has no spaces; let it break anywhere rather than run off the card. */
+:root[data-platform="tablet"] .path-text { overflow-wrap: anywhere; }
+
+/* A dialog on an 8-inch tablet with the keyboard up: only ~150px shows above
+   the keyboard, and a pinned Cancel / Save row (T7-06) covered half of the box
+   being typed in. While the keyboard is up there, the row scrolls with the form
+   instead; it is pinned again the moment the keyboard closes. The 10-inch
+   tablet has room and keeps it pinned. (data-kb: index.html, T7-07.) */
+:root[data-platform="tablet"][data-compact][data-kb] .modal-actions { position: static; }
+
+/* ---- Step 7, T7-08: the login and lock screen on the tablet ----
+   Still ONLY under :root[data-platform="tablet"]. The PIN step is one tall
+   column on the PC; on an 8-inch tablet that column ran off the bottom (the
+   0 key and "Log in" needed a scroll). In landscape it goes side by side:
+   name, greeting, Not me / Log in on the left, the pad (dots + keys) on the
+   right. The idle lock uses the same screen, so it is covered too. */
+:root[data-platform="tablet"] .login-card-pin {
+  width: min(860px, 96vw);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 32px; align-items: center;
+}
+:root[data-platform="tablet"] .login-card-pin > * { grid-column: 1; }
+/* The pad spans every row of the left column, centred beside it. */
+:root[data-platform="tablet"] .login-card-pin > .pinpad {
+  grid-column: 2; grid-row: 1 / span 8; margin: 0; align-self: center;
+}
+:root[data-platform="tablet"] .login-card-pin .pin-grid { grid-template-columns: repeat(3, 96px); }
+:root[data-platform="tablet"] .login-card-pin .pin-key { height: 72px; font-size: 28px; }
+:root[data-platform="tablet"] .login-card-pin .pin-key-soft { font-size: 16px; }
+:root[data-platform="tablet"] .login-card-pin .login-prompt { margin-top: 8px; }
+:root[data-platform="tablet"] .login-card-pin .login-actions .btn { min-height: 64px; }
+:root[data-platform="tablet"] .login-card-pin .login-actions .btn-primary { flex: 1; }
+/* An 8-inch screen: a little less air, the keys stay finger-sized. */
+:root[data-platform="tablet"][data-compact] .login-card-pin { padding: 20px 24px; }
+:root[data-platform="tablet"][data-compact] .login-card-pin .pin-key { height: 64px; }
+:root[data-platform="tablet"][data-compact] .login-card-pin .pin-grid { gap: 8px; }
+:root[data-platform="tablet"][data-compact] .login-card-pin .pinpad { gap: 12px; }
+
+/* First-run setup on the tablet (finding F7-19). The card is wider, so the
+   three "New store / Join / Restore" buttons fit on one row and the form needs
+   less height. Its button row is pinned at the foot (the T7-06 .modal-actions
+   rule), and the card's own bottom padding moves INTO that row, so the form
+   no longer shows through underneath "Finish setup and start". */
+:root[data-platform="tablet"] .setup-card { width: min(860px, 96vw); padding-bottom: 0; }
+:root[data-platform="tablet"] .setup-card .modal-actions { padding-bottom: 20px; margin-bottom: 0; }
+:root[data-platform="tablet"] .setup-modes { flex-wrap: nowrap; }
+:root[data-platform="tablet"][data-compact] .setup-card { padding-top: 18px; }
+:root[data-platform="tablet"][data-compact] .setup-card h1,
+:root[data-platform="tablet"][data-compact] .setup-card h2:first-child { margin-top: 0; }
+/* A setup view with no pinned button row (Restore) keeps its bottom padding. */
+:root[data-platform="tablet"] .setup-card:not(:has(.modal-actions)) { padding-bottom: 20px; }
+
+/* ---- F7-24: what a backup holds, in the restore questions ---------------- */
+.backup-preview {
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.backup-preview-title { font-weight: var(--w-label); margin-bottom: 6px; }
+.backup-preview dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0;
+}
+.backup-preview dt { color: var(--muted); }
+.backup-preview dd { margin: 0; overflow-wrap: anywhere; }
+.backup-preview-other { color: var(--warn); font-weight: var(--w-label); }

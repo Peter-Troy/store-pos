@@ -1,0 +1,17 @@
+[package]
+name = "tauri-plugin-storepos-files"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Store POS on Android: backups into the tablet's Documents folder, Android's file picker and 'save as' screen (Step 7, T7-11)."
+# `links` gives the app's build a DEP_STOREPOS_FILES_ANDROID_LIBRARY_PATH, which is
+# how Tauri adds this folder's Android code to the app's Android project.
+links = "storepos-files"
+
+[dependencies]
+tauri = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

@@ -1,0 +1,5 @@
+A price changed on another counter now shows on the cashier screen at once, and a sale in progress is re-priced, so the total and the change are always right.
+Setting up a new counter no longer fails if you take your time between signing in and joining the store.
+Settings → Updates can put this counter back on the previous version with one button and an admin PIN.
+Analytics has a Refresh button.
+The update download progress now shows in Settings → Updates.

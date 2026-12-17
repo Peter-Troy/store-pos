@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Store POS (T7-14): only the cache/updates folder can be shared, and only the
+     file the app hands over, for the time Android's installer needs it. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

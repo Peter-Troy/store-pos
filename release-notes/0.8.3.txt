@@ -1,0 +1,6 @@
+Store POS now runs on an Android tablet as a full till (first tablet version).
+Restoring a backup now shows what is in it first (store, device, number of sales and dates, staff), and a damaged or changed file is refused before anything is replaced.
+A restore keeps this device's own backup folder setting.
+On the tablet: backups also go to the Documents folder, where they survive uninstalling the app, and can be saved to Downloads, a USB stick or Google Drive.
+On the tablet: "Save as spreadsheet" opens Android's save screen.
+On the tablet: updates are checked and installed from Settings, Updates, with an admin PIN.

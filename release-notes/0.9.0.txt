@@ -1,0 +1,6 @@
+Store POS no longer updates itself. Each new version is installed by hand on each PC (USB stick or AnyDesk) and each tablet (copy the app file over and open it). Settings, Updates shows this device's version and the steps.
+On a PC: restoring a backup now shows what is in it first (store, device, number of sales and dates, staff), and a damaged or changed file is refused before anything is replaced.
+On a PC: a restore keeps this PC's own backup folder setting.
+On a PC: cloud sign-in is safer: it is saved only after the cloud account is checked and linked to this store, and a sign-out, new store or restore can no longer be undone by a slow reply from the cloud.
+On a PC: setting up a new store now clears a cloud sign-in left over from "Join a store".
+(The tablet already had these four in 0.8.6.)

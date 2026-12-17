@@ -1,0 +1,3 @@
+# Store every file exactly as it is. Without this, Git on Windows can change
+# line endings, which would alter shipped files such as the database migrations.
+* -text

@@ -1,0 +1,6 @@
+On a PC: Store POS now needs a license code before it opens. The first time this version opens, type one of the owner's secret codes. It is done once on each PC, and no internet is needed.
+On a PC: the code is not saved. Store POS saves a license for that one computer instead, so a copy of the app does not open on another computer.
+On a PC: unlocking once opens both the real shop and the test shop on that PC.
+On a PC: Settings, Updates shows when the PC was unlocked and with which code number (never the code itself).
+This replaces the long code for each PC in 0.9.1. A PC that has 0.9.1 asks for one of the secret codes once.
+Sales, staff, items and settings stay as they are.

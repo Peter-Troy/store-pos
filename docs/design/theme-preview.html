@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store POS theme preview: Counter</title>
+<style>
+/* The app's own typeface, loaded from the copy installed in the project. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; src: url("../../node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 700; src: url("../../node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 800; src: url("../../node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; font-weight: 400; src: url("../../node_modules/@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-400-normal.woff2") format("woff2"); }
+
+/* ============================================================
+   COUNTER theme: the values below are the ones that will move
+   into src/styles.css. Change them here first, then in the app.
+   ============================================================ */
+:root {
+  /* surfaces */
+  --paper: #f6f3ec;        /* app background: warm paper, not cold grey */
+  --panel: #ffffff;
+  --panel-2: #fbf9f4;      /* quiet fills: table heads, stat cards */
+  --line: #ded9cc;
+  --line-strong: #c9c3b4;
+
+  /* text */
+  --ink: #1b2420;
+  --muted: #5c6963;
+
+  /* meaning */
+  --primary: #0e6b4e;      /* pine green: the one main action per screen, and Cash */
+  --primary-hover: #0a5740;
+  --primary-tint: #e2f0ea;
+  --gcash: #1d5fd1;        /* GCash only */
+  --gcash-tint: #e5edfb;
+  --warn: #9a5200;         /* offline, TEST, low stock */
+  --warn-tint: #fbedcf;
+  --danger: #b3261e;       /* void, remove, errors */
+  --danger-tint: #fbe5e2;
+
+  /* top bar and till display */
+  --bar: #14211d;
+  --bar-ink: #e9efeb;
+  --bar-muted: #9fb0a8;
+  --till-ink: #f4f1e6;
+  --till-label: #8fc7b0;
+
+  /* shape and rhythm */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --target: 44px;          /* smallest thing a finger or mouse should have to hit */
+
+  --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #e9e5db; color: var(--ink);
+  font-family: var(--font); font-size: 16px; line-height: 1.45;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- the page around the mock-ups (not part of the app) ---------- */
+.doc { max-width: 1320px; margin: 0 auto; padding: 32px 20px 80px; }
+.doc h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.3px; }
+.doc .lede { color: var(--muted); max-width: 70ch; margin: 0 0 8px; font-size: 17px; }
+.doc h2 { font-size: 20px; margin: 44px 0 4px; }
+.doc .note { color: var(--muted); margin: 0 0 14px; max-width: 80ch; }
+.frame {
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong);
+  box-shadow: 0 10px 40px rgba(20, 33, 29, 0.14); background: var(--paper);
+}
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+.stage { background: rgba(20, 33, 29, 0.5); padding: 28px; display: flex; justify-content: center; align-items: flex-start; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.swatch { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.swatch i { display: block; height: 56px; }
+.swatch div { padding: 8px 10px; font-size: 13px; }
+.swatch b { display: block; font-size: 14px; }
+.swatch span { color: var(--muted); }
+
+/* ============================ APP STYLES ============================ */
+.app { display: flex; flex-direction: column; height: 720px; background: var(--paper); }
+
+/* top bar */
+.test-strip {
+  background: var(--warn-tint); color: var(--warn); text-align: center;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.6px; padding: 3px 0;
+}
+.topbar { display: flex; align-items: center; gap: var(--s-4); padding: 8px 16px; background: var(--bar); color: var(--bar-ink); }
+.brand { font-size: 18px; font-weight: 700; margin-right: var(--s-2); }
+.tabs { display: flex; gap: 4px; }
+.tab {
+  font: inherit; font-size: 15px; height: var(--target); padding: 0 16px; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--bar-muted); cursor: pointer;
+}
+.tab:hover { color: var(--bar-ink); }
+.tab.active { background: var(--paper); color: var(--ink); font-weight: 700; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: var(--s-3); }
+.chip { padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip-ok { background: #1f4638; color: #a6e3c8; }
+.chip-danger { background: #5a211c; color: #ffb4ab; }
+.chip-warn { background: #4d3410; color: #ffd591; }
+.syncbar-text { font-size: 13px; color: var(--bar-muted); white-space: nowrap; }
+.who { text-align: right; font-size: 14px; font-weight: 700; line-height: 1.2; }
+.who small { display: block; font-weight: 400; color: var(--bar-muted); font-size: 12px; }
+.btn-bar {
+  font: inherit; font-size: 14px; height: 34px; padding: 0 12px; border-radius: var(--r-sm);
+  border: 1px solid #3a4a44; background: transparent; color: var(--bar-ink); cursor: pointer;
+}
+.btn-bar:hover { background: #22332d; }
+
+/* layout */
+.screen { flex: 1; min-height: 0; padding: var(--s-3); }
+.cashier { display: grid; grid-template-columns: 1fr 430px; gap: var(--s-3); height: 100%; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3); }
+.find-panel, .cart-panel { display: flex; flex-direction: column; min-height: 0; }
+
+/* buttons */
+.btn {
+  font: inherit; font-size: 16px; min-height: var(--target); padding: 0 16px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn:hover { background: var(--panel-2); border-color: var(--muted); }
+.btn:focus-visible, .tab:focus-visible, input:focus-visible, .item-card:focus-visible, .pin-key:focus-visible {
+  outline: 3px solid var(--primary); outline-offset: 2px;
+}
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-danger { color: var(--danger); border-color: #e3b5b0; }
+.btn-danger:hover { background: var(--danger-tint); border-color: var(--danger); }
+.btn-big { font-size: 18px; min-height: 56px; padding: 0 22px; font-weight: 700; }
+.btn-small { font-size: 14px; min-height: 36px; padding: 0 12px; }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+kbd {
+  font: inherit; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px;
+  border: 1px solid currentColor; opacity: 0.7; letter-spacing: 0.3px;
+}
+
+/* inputs */
+input, select {
+  font: inherit; font-size: 16px; min-height: var(--target); padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--panel); color: var(--ink);
+}
+.search-wrap { position: relative; margin-bottom: var(--s-3); }
+.search { width: 100%; font-size: 18px; min-height: 54px; padding-right: 60px; }
+.search-wrap kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-weight: 700; font-size: 15px; }
+.field input { font-weight: 400; }
+
+/* item grid */
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; overflow-y: auto; align-content: start; }
+.item-card {
+  font: inherit; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px; min-height: 96px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); cursor: pointer; color: var(--ink);
+}
+.item-card:hover { border-color: var(--primary); background: var(--primary-tint); }
+.item-name { font-weight: 700; line-height: 1.2; }
+.item-price { font-size: 18px; font-weight: 700; margin-top: auto; }
+.item-stock { font-size: 13px; color: var(--muted); }
+.item-card.low .item-stock { color: var(--warn); font-weight: 700; }
+.item-card.out { background: var(--panel-2); border-style: dashed; }
+.item-card.out .item-name, .item-card.out .item-price { color: var(--muted); }
+.item-card.out .item-stock { color: var(--danger); font-weight: 700; }
+
+/* cart */
+.cart-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 10px; border-bottom: 1px solid var(--line); }
+.cart-head b { font-size: 17px; }
+.cart-head span { color: var(--muted); font-size: 14px; }
+.cart-lines { flex: 1; overflow-y: auto; min-height: 0; }
+.cart-line { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); align-items: center; }
+.cart-line-name { font-weight: 700; line-height: 1.2; }
+.cart-line-name small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.line-total { font-weight: 700; font-size: 17px; text-align: right; }
+.cart-line-controls { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; }
+.step {
+  font: inherit; width: var(--target); height: var(--target); border-radius: var(--r-sm); font-size: 22px; line-height: 1;
+  border: 1px solid var(--line-strong); background: var(--panel); cursor: pointer; color: var(--ink);
+}
+.step:hover { background: var(--panel-2); border-color: var(--muted); }
+.qty { min-width: 44px; text-align: center; font-size: 20px; font-weight: 700; }
+.remove {
+  font: inherit; margin-left: auto; height: 36px; padding: 0 10px; border: 0; background: transparent;
+  color: var(--muted); font-size: 14px; cursor: pointer; border-radius: var(--r-sm);
+}
+.remove:hover { color: var(--danger); background: var(--danger-tint); }
+.cart-footer { padding-top: 10px; }
+.row { display: flex; justify-content: space-between; align-items: center; margin: 4px 4px; font-size: 15px; }
+.row .muted { color: var(--muted); }
+.discount-input { width: 84px; min-height: 36px; text-align: right; }
+.row select { min-height: 36px; padding: 0 6px; }
+
+/* THE TILL DISPLAY: the one loud thing on the screen */
+.till {
+  margin-top: 10px; background: var(--bar); border-radius: var(--r-md); padding: 12px 16px 14px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.till-label { color: var(--till-label); font-size: 13px; font-weight: 700; letter-spacing: 1.4px; padding-bottom: 8px; }
+.till-amount { color: var(--till-ink); font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.till-amount small { font-size: 26px; font-weight: 700; margin-right: 2px; color: var(--till-label); }
+.cart-actions { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; margin-top: 10px; }
+.cart-actions .btn { flex-direction: column; gap: 2px; min-height: 60px; }
+.cart-actions .btn-primary { flex-direction: row; gap: 10px; font-size: 20px; }
+
+/* modals */
+.modal { background: var(--panel); border-radius: var(--r-lg); width: 460px; max-width: 100%; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.modal-head h3 { margin: 0; font-size: 20px; }
+.modal-head .x { border: 0; background: transparent; font-size: 18px; color: var(--muted); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.due { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; }
+.due span { color: var(--muted); font-weight: 700; font-size: 14px; letter-spacing: 0.6px; }
+.due b { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.method { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 14px 0 4px; border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; }
+.method button { font: inherit; font-size: 18px; font-weight: 700; min-height: 54px; border: 0; background: var(--panel); color: var(--muted); cursor: pointer; }
+.method button + button { border-left: 1px solid var(--line-strong); }
+.method .on-cash { background: var(--primary); color: #fff; }
+.method .on-gcash { background: var(--gcash); color: #fff; }
+.quick-cash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.quick-cash .btn { font-variant-numeric: tabular-nums; padding: 0 6px; }
+.change { margin-top: 14px; border-radius: var(--r-md); padding: 12px 16px; display: flex; justify-content: space-between; align-items: baseline; background: var(--primary-tint); color: var(--primary-hover); }
+.change span { font-weight: 700; font-size: 14px; letter-spacing: 0.6px; }
+.change b { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.change.short { background: var(--danger-tint); color: var(--danger); }
+.change.gcash { background: var(--gcash-tint); color: var(--gcash); }
+.btn-gcash { background: var(--gcash); border-color: var(--gcash); color: #fff; font-weight: 700; }
+
+/* sale complete */
+.done-head { text-align: center; padding: 6px 0 14px; }
+.done-head .tick { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-tint); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+.done-head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.done-change { text-align: center; background: var(--bar); border-radius: var(--r-md); padding: 14px; }
+.done-change span { display: block; color: var(--till-label); font-size: 13px; font-weight: 700; letter-spacing: 1.4px; }
+.done-change b { color: var(--till-ink); font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.receipt-preview { font-family: var(--mono); font-size: 13px; line-height: 1.5; background: var(--panel-2); border: 1px dashed var(--line-strong); border-radius: var(--r-sm); padding: 12px; margin: 12px 0 0; white-space: pre; overflow-x: auto; }
+
+/* login */
+.login-screen { background: var(--bar); padding: 36px 20px; display: flex; justify-content: center; }
+.login-card { background: var(--panel); border-radius: var(--r-lg); padding: 28px; width: 420px; max-width: 100%; box-shadow: 0 16px 50px rgba(0,0,0,0.4); }
+.login-store { margin: 0; font-size: 26px; text-align: center; letter-spacing: -0.3px; }
+.login-device { text-align: center; color: var(--muted); margin: 2px 0 18px; }
+.login-prompt { font-size: 17px; text-align: center; margin: 0 0 12px; }
+.login-users { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.login-user { font: inherit; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); cursor: pointer; text-align: left; color: var(--ink); }
+.login-user:hover { border-color: var(--primary); background: var(--primary-tint); }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-tint); color: var(--primary-hover); font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+.avatar.admin { background: var(--bar); color: var(--till-ink); }
+.login-user b { display: block; }
+.login-user small { color: var(--muted); }
+.pin-display { display: flex; gap: 12px; justify-content: center; margin: 4px 0 16px; }
+.pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); }
+.pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+.pin-grid { display: grid; grid-template-columns: repeat(3, 84px); gap: 10px; justify-content: center; }
+.pin-key { font: inherit; height: 64px; font-size: 24px; font-weight: 700; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--panel); cursor: pointer; color: var(--ink); }
+.pin-key:hover { background: var(--panel-2); }
+.pin-key.soft { font-size: 14px; color: var(--muted); font-weight: 400; }
+.login-version { text-align: center; color: var(--muted); font-size: 12px; margin: 18px 0 0; }
+
+/* table sample */
+.table { width: 100%; border-collapse: collapse; }
+.table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); background: var(--panel-2); padding: 10px 12px; border-bottom: 1px solid var(--line-strong); }
+.table td { padding: 12px; border-bottom: 1px solid var(--line); }
+.table tr:hover td { background: var(--panel-2); }
+.table .r { text-align: right; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #ece8dd; color: var(--muted); }
+.badge-warn { background: var(--warn-tint); color: var(--warn); }
+.badge-danger { background: var(--danger-tint); color: var(--danger); }
+.badge-ok { background: var(--primary-tint); color: var(--primary-hover); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <h1>Store POS theme preview: Counter</h1>
+  <p class="lede">A bright, warm, calm screen for a shop counter, with one loud element: the total.
+  These are pictures of the design, not the working app. Nothing here is clickable beyond hover effects.</p>
+  <p class="note">Sample items and prices are made up. The typeface is Atkinson Hyperlegible, which the app carries inside it so it works with no internet.</p>
+  <p class="note"><b>This page is the original mock-up of the light theme, kept as a record.</b> The app has since been built, and
+  dark mode was added in version 0.5.2 — photographs of the real screens, light and dark, are in <code>docs/design/screenshots/</code>.</p>
+
+  <!-- ===================== 1. CASHIER ===================== -->
+  <h2>1. Cashier screen</h2>
+  <p class="note">The total sits in a dark "till display", readable from the customer's side. Green is used for one thing only: Checkout. Each main button shows its keyboard key.</p>
+  <div class="frame">
+    <div class="app">
+      <div class="test-strip">TEST MODE: sales here go to the test cloud project</div>
+      <header class="topbar">
+        <div class="brand">Peter Troy Macero Store</div>
+        <nav class="tabs">
+          <button class="tab active">Cashier</button>
+          <button class="tab">Inventory</button>
+          <button class="tab">Activity</button>
+          <button class="tab">Staff</button>
+          <button class="tab">Settings</button>
+        </nav>
+        <div class="topbar-right">
+          <span class="chip chip-ok">Online</span>
+          <span class="syncbar-text">synced 1 min ago</span>
+          <button class="btn-bar">Sync now</button>
+          <div class="who">Peter<small>admin · Counter 1</small></div>
+          <button class="btn-bar">Log out</button>
+        </div>
+      </header>
+
+      <main class="screen">
+        <div class="cashier">
+          <section class="panel find-panel">
+            <div class="search-wrap">
+              <input class="search" placeholder="Search name, barcode or SKU, or just scan">
+              <kbd>F2</kbd>
+            </div>
+            <div class="item-grid">
+              <button class="item-card"><span class="item-name">Lucky Me Pancit Canton</span><span class="item-price num">₱16.00</span><span class="item-stock">142 in stock</span></button>
+              <button class="item-card"><span class="item-name">Coke Mismo 290ml</span><span class="item-price num">₱20.00</span><span class="item-stock">64 in stock</span></button>
+              <button class="item-card low"><span class="item-name">Bear Brand Swak 33g</span><span class="item-price num">₱14.50</span><span class="item-stock">Low: 5 left</span></button>
+              <button class="item-card"><span class="item-name">Skyflakes Crackers 10s</span><span class="item-price num">₱62.00</span><span class="item-stock">31 in stock</span></button>
+              <button class="item-card"><span class="item-name">Nescafé 3-in-1 Original</span><span class="item-price num">₱9.00</span><span class="item-stock">210 in stock</span></button>
+              <button class="item-card out"><span class="item-name">Safeguard Soap 60g</span><span class="item-price num">₱24.00</span><span class="item-stock">Out of stock</span></button>
+              <button class="item-card"><span class="item-name">Datu Puti Soy Sauce 200ml</span><span class="item-price num">₱19.00</span><span class="item-stock">48 in stock</span></button>
+              <button class="item-card"><span class="item-name">Century Tuna Flakes 155g</span><span class="item-price num">₱38.00</span><span class="item-stock">77 in stock</span></button>
+              <button class="item-card"><span class="item-name">Eggs, medium (per piece)</span><span class="item-price num">₱9.50</span><span class="item-stock">180 in stock</span></button>
+              <button class="item-card low"><span class="item-name">Surf Powder 65g</span><span class="item-price num">₱11.00</span><span class="item-stock">Low: 8 left</span></button>
+              <button class="item-card"><span class="item-name">Magic Sarap 8g</span><span class="item-price num">₱6.00</span><span class="item-stock">320 in stock</span></button>
+              <button class="item-card"><span class="item-name">Rice, Sinandomeng (kg)</span><span class="item-price num">₱54.00</span><span class="item-stock">95 in stock</span></button>
+            </div>
+          </section>
+
+          <section class="panel cart-panel">
+            <div class="cart-head"><b>Current sale</b><span>3 items · 6 pieces</span></div>
+            <div class="cart-lines">
+              <div class="cart-line">
+                <div class="cart-line-name">Lucky Me Pancit Canton<small class="num">₱16.00 each</small></div>
+                <div class="line-total num">₱48.00</div>
+                <div class="cart-line-controls"><button class="step">−</button><span class="qty num">3</span><button class="step">+</button><button class="remove">Remove</button></div>
+              </div>
+              <div class="cart-line">
+                <div class="cart-line-name">Coke Mismo 290ml<small class="num">₱20.00 each</small></div>
+                <div class="line-total num">₱40.00</div>
+                <div class="cart-line-controls"><button class="step">−</button><span class="qty num">2</span><button class="step">+</button><button class="remove">Remove</button></div>
+              </div>
+              <div class="cart-line">
+                <div class="cart-line-name">Skyflakes Crackers 10s<small class="num">₱62.00 each</small></div>
+                <div class="line-total num">₱62.00</div>
+                <div class="cart-line-controls"><button class="step">−</button><span class="qty num">1</span><button class="step">+</button><button class="remove">Remove</button></div>
+              </div>
+            </div>
+            <div class="cart-footer">
+              <div class="row"><span class="muted">Subtotal</span><span class="num">₱150.00</span></div>
+              <div class="row">
+                <span class="muted">Discount</span>
+                <span><input class="discount-input num" value="5"> <select><option>₱</option><option>%</option></select> <span class="num">&nbsp;−₱5.00</span></span>
+              </div>
+              <div class="till">
+                <span class="till-label">TOTAL</span>
+                <span class="till-amount"><small>₱</small>145.00</span>
+              </div>
+              <div class="cart-actions">
+                <button class="btn">Hold <kbd>F8</kbd></button>
+                <button class="btn">Resume <kbd>F9</kbd></button>
+                <button class="btn btn-primary btn-big">Checkout <kbd>F12</kbd></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== 2. PAYMENT ===================== -->
+  <h2>2. Payment</h2>
+  <p class="note">Cash is green, GCash is blue, all the way through to the final button. If the cash is short, the app says by how much instead of showing a dash.</p>
+  <div class="pair">
+    <div class="frame"><div class="stage">
+      <div class="modal">
+        <div class="modal-head"><h3>Payment</h3><button class="x">✕</button></div>
+        <div class="due"><span>TOTAL DUE</span><b>₱145.00</b></div>
+        <div class="method"><button class="on-cash">Cash</button><button>GCash</button></div>
+        <label class="field">Amount received<input class="num" value="200.00"></label>
+        <div class="quick-cash">
+          <button class="btn btn-small">Exact</button>
+          <button class="btn btn-small">₱200</button>
+          <button class="btn btn-small">₱500</button>
+          <button class="btn btn-small">₱1,000</button>
+        </div>
+        <div class="change"><span>CHANGE</span><b>₱55.00</b></div>
+        <div class="modal-actions">
+          <button class="btn">Cancel <kbd>Esc</kbd></button>
+          <button class="btn btn-primary btn-big">Complete sale <kbd>Enter</kbd></button>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="frame"><div class="stage">
+      <div class="modal">
+        <div class="modal-head"><h3>Payment</h3><button class="x">✕</button></div>
+        <div class="due"><span>TOTAL DUE</span><b>₱145.00</b></div>
+        <div class="method"><button>Cash</button><button class="on-gcash">GCash</button></div>
+        <label class="field">GCash reference number<input class="num" value="3012 847 590166" style="font-family: var(--mono); letter-spacing: 1px;"></label>
+        <p style="color: var(--muted); font-size: 14px; margin: 0;">From the customer's app. Check the amount on their screen says ₱145.00.</p>
+        <div class="change gcash"><span>PAID BY GCASH</span><b>₱145.00</b></div>
+        <div class="modal-actions">
+          <button class="btn">Cancel <kbd>Esc</kbd></button>
+          <button class="btn btn-gcash btn-big">Complete sale <kbd>Enter</kbd></button>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="frame"><div class="stage">
+      <div class="modal">
+        <div class="modal-head"><h3>Payment</h3><button class="x">✕</button></div>
+        <div class="due"><span>TOTAL DUE</span><b>₱145.00</b></div>
+        <div class="method"><button class="on-cash">Cash</button><button>GCash</button></div>
+        <label class="field">Amount received<input class="num" value="100.00"></label>
+        <div class="quick-cash">
+          <button class="btn btn-small">Exact</button>
+          <button class="btn btn-small">₱200</button>
+          <button class="btn btn-small">₱500</button>
+          <button class="btn btn-small">₱1,000</button>
+        </div>
+        <div class="change short"><span>SHORT BY</span><b>₱45.00</b></div>
+        <div class="modal-actions">
+          <button class="btn">Cancel <kbd>Esc</kbd></button>
+          <button class="btn btn-primary btn-big" disabled>Complete sale</button>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===================== 3. SALE COMPLETE + LOGIN ===================== -->
+  <h2>3. Sale complete, and login</h2>
+  <p class="note">After a sale, the change is the number the cashier needs next, so it is the headline. On the login screen, each person has a tile with their initials.</p>
+  <div class="pair">
+    <div class="frame"><div class="stage">
+      <div class="modal">
+        <div class="done-head"><span class="tick">✓</span><p>Sale complete · PC1-000009 · Cash</p></div>
+        <div class="done-change"><span>CHANGE</span><b>₱55.00</b></div>
+<pre class="receipt-preview">Peter Troy Macero Store
+2026-11-15 09:14:02   Peter
+--------------------------------
+Lucky Me Pancit Canton
+  3 x ₱16.00        =    ₱48.00
+Coke Mismo 290ml
+  2 x ₱20.00        =    ₱40.00
+Skyflakes Crackers 10s
+  1 x ₱62.00        =    ₱62.00
+--------------------------------
+Subtotal                ₱150.00
+Discount                 -₱5.00
+TOTAL                   ₱145.00
+Received                ₱200.00
+CHANGE                   ₱55.00
+
+   THIS IS NOT A VALID RECEIPT</pre>
+        <div class="modal-actions">
+          <button class="btn btn-big">Print receipt</button>
+          <button class="btn btn-primary btn-big">New sale <kbd>Enter</kbd></button>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="frame"><div class="login-screen">
+      <div class="login-card">
+        <h3 class="login-store">Peter Troy Macero Store</h3>
+        <p class="login-device">Counter 1</p>
+        <p class="login-prompt">Who is at the till?</p>
+        <div class="login-users">
+          <button class="login-user"><span class="avatar admin">PM</span><span><b>Peter</b><small>admin</small></span></button>
+          <button class="login-user"><span class="avatar">MA</span><span><b>Maria</b><small>cashier</small></span></button>
+          <button class="login-user"><span class="avatar">JR</span><span><b>Jun-jun</b><small>cashier</small></span></button>
+          <button class="login-user"><span class="avatar">LD</span><span><b>Liza</b><small>cashier</small></span></button>
+        </div>
+        <p class="login-prompt" style="margin-top: 22px;">Hello, Maria. Type your PIN</p>
+        <div class="pin-display"><span class="pin-dot filled"></span><span class="pin-dot filled"></span><span class="pin-dot filled"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+        <div class="pin-grid">
+          <button class="pin-key">1</button><button class="pin-key">2</button><button class="pin-key">3</button>
+          <button class="pin-key">4</button><button class="pin-key">5</button><button class="pin-key">6</button>
+          <button class="pin-key">7</button><button class="pin-key">8</button><button class="pin-key">9</button>
+          <button class="pin-key soft">Clear</button><button class="pin-key">0</button><button class="pin-key soft">⌫</button>
+        </div>
+        <p class="login-version">Store POS 0.5.1</p>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===================== 4. TABLES ===================== -->
+  <h2>4. Lists and tables (Inventory, Activity, Staff)</h2>
+  <p class="note">Money and quantities line up on the right. Badges use the same three meanings everywhere: amber for a warning, red for a problem, green for good.</p>
+  <div class="frame"><div class="panel" style="border: 0; border-radius: 0;">
+    <table class="table">
+      <thead><tr><th>Item</th><th>Category</th><th class="r">Price</th><th class="r">Cost</th><th class="r">Stock</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>Lucky Me Pancit Canton</b></td><td>Noodles</td><td class="r">₱16.00</td><td class="r">₱12.50</td><td class="r">142</td><td class="r"><button class="btn btn-small">Edit</button> <button class="btn btn-small">Adjust stock</button></td></tr>
+        <tr><td><b>Bear Brand Swak 33g</b><span class="badge badge-warn">Low stock</span></td><td>Milk</td><td class="r">₱14.50</td><td class="r">₱12.00</td><td class="r">5</td><td class="r"><button class="btn btn-small">Edit</button> <button class="btn btn-small">Adjust stock</button></td></tr>
+        <tr><td><b>Safeguard Soap 60g</b><span class="badge badge-danger">Negative stock</span></td><td>Toiletries</td><td class="r">₱24.00</td><td class="r">₱19.00</td><td class="r">−2</td><td class="r"><button class="btn btn-small">Edit</button> <button class="btn btn-small">Adjust stock</button></td></tr>
+        <tr><td><b>Coke Mismo 290ml</b><span class="badge badge-ok">Top seller</span></td><td>Drinks</td><td class="r">₱20.00</td><td class="r">₱15.75</td><td class="r">64</td><td class="r"><button class="btn btn-small">Edit</button> <button class="btn btn-small">Adjust stock</button></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+
+  <!-- ===================== 5. COLOURS ===================== -->
+  <h2>5. The colours and what each one means</h2>
+  <p class="note">Colour is only used where it tells the cashier something. If everything is coloured, nothing stands out.</p>
+  <div class="swatches">
+    <div class="swatch"><i style="background:#f6f3ec"></i><div><b>Paper</b><span>Background</span></div></div>
+    <div class="swatch"><i style="background:#1b2420"></i><div><b>Ink</b><span>Text</span></div></div>
+    <div class="swatch"><i style="background:#0e6b4e"></i><div><b>Pine green</b><span>Main action, Cash, good</span></div></div>
+    <div class="swatch"><i style="background:#1d5fd1"></i><div><b>GCash blue</b><span>GCash only</span></div></div>
+    <div class="swatch"><i style="background:#9a5200"></i><div><b>Amber</b><span>Warnings, TEST, offline</span></div></div>
+    <div class="swatch"><i style="background:#b3261e"></i><div><b>Red</b><span>Void, remove, errors</span></div></div>
+    <div class="swatch"><i style="background:#14211d"></i><div><b>Till black</b><span>Top bar, total display</span></div></div>
+  </div>
+
+</div>
+</body>
+</html>

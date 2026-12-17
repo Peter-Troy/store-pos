@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover: on the Android tablet this makes env(safe-area-inset-*) report the
+         status bar, so the touch layer in styles.css keeps the page clear of it (Step 7). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Store POS</title>
+    <script>
+      // Step 7: on the Android tablet, mark the page so the touch layout in
+      // styles.css (:root[data-platform="tablet"]) switches on before the
+      // first paint. Windows never gets the mark, so the PC look is unchanged.
+      if (/Android/.test(navigator.userAgent)) {
+        document.documentElement.setAttribute("data-platform", "tablet");
+        // A small tablet (8-inch: its short side is about 600 points) gets the compact
+        // layout. Decided ONCE from the screen itself, never from the page height, so
+        // the on-screen keyboard shrinking the page can never switch it on (T7-06).
+        if (Math.min(screen.width, screen.height) <= 700) document.documentElement.setAttribute("data-compact", "1");
+        // Let Android's keyboard sit OVER the app instead of pushing the whole screen up;
+        // the app then gets its height (CSS env(keyboard-inset-height)) and the open
+        // dialog shrinks to the space above it, buttons still in view (T7-06).
+        // The keyboard's height is written to --kb-h from whichever report this
+        // Android gives: the virtual-keyboard event, or the visible area shrinking.
+        var kbVk = 0, kbVv = 0;
+        var setKb = function () {
+          var h = Math.max(0, Math.round(Math.max(kbVk, kbVv)));
+          document.documentElement.style.setProperty("--kb-h", h + "px");
+          // A plain "keyboard is up" mark for styles.css (T7-07).
+          if (h > 0) document.documentElement.setAttribute("data-kb", "");
+          else document.documentElement.removeAttribute("data-kb");
+          // Once the dialog has shrunk above the keyboard, bring the box being
+          // typed in to the middle of it, clear of the buttons pinned below.
+          // Only the dialog's own scrolling area moves, never the page behind it.
+          var el = document.activeElement;
+          var typing = el && el.matches && el.matches("input, textarea, select");
+          var box = h > 0 && typing ? el.closest(".modal-body") : null;
+          if (box) {
+            setTimeout(function () {
+              if (!el.isConnected || !box.contains(el)) return; // the dialog closed meanwhile
+              var r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+              if (r.height >= b.height) return;
+              box.scrollTop += (r.top - b.top) - (b.height - r.height) / 2;
+            }, 50);
+          }
+          // A box on a full page (Settings, the item search, cloud sign-in; T7-07,
+          // finding F7-20). The page itself does not shrink (the keyboard sits over
+          // it), but styles.css gives the page room at the bottom while the keyboard
+          // is up, so the page can scroll the box up into the part still visible.
+          // Not the cashier screen: it is laid out to fill the screen, and its scan
+          // box is kept free of the keyboard on purpose (T7-06).
+          var page = h > 0 && typing && !box ? el.closest(".screen") : null;
+          if (page && !page.querySelector(".cashier")) {
+            setTimeout(function () {
+              if (!el.isConnected || !page.contains(el)) return;
+              var r = el.getBoundingClientRect(), b = page.getBoundingClientRect();
+              var bottom = Math.min(b.bottom, window.innerHeight - h); // top of the keyboard
+              var room = bottom - b.top;
+              if (room <= r.height) return;
+              // Only move when the box is under the keyboard or off the top.
+              if (r.top >= b.top && r.bottom <= bottom) return;
+              page.scrollTop += (r.top - b.top) - (room - r.height) / 2;
+            }, 50);
+          }
+        };
+        if ("virtualKeyboard" in navigator) {
+          navigator.virtualKeyboard.overlaysContent = true;
+          navigator.virtualKeyboard.addEventListener("geometrychange", function (e) {
+            kbVk = e.target.boundingRect.height || 0;
+            setKb();
+          });
+        }
+        // Tapping the next box while the keyboard is already up sends no resize,
+        // so the same check runs on focus too (it does nothing with no keyboard).
+        document.addEventListener("focusin", setKb);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", function () {
+            // Zoomed in, the visible area is smaller too; that is not a keyboard.
+            kbVv = window.visualViewport.scale > 1.01 ? 0 : window.innerHeight - window.visualViewport.height;
+            setKb();
+          });
+        }
+      }
+    </script>
+    <script>
+      // Put this PC's chosen look on the page BEFORE anything is drawn, so a
+      // dark PC never flashes white while the app starts. The real setting
+      // lives in the database; this is a copy kept for speed, and the app
+      // corrects it a moment later if the two ever disagree.
+      (function () {
+        try {
+          var choice = localStorage.getItem("storepos.theme") || "light";
+          var dark =
+            choice === "dark" ||
+            (choice === "match" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        } catch (e) {
+          /* storage blocked: the light theme in the tag above is used */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Step 7: is the built-in web engine new enough? The app is built for
+      // Chrome 110 and newer (vite.config.ts, build.target). An older engine
+      // cannot read the app at all and would show a blank screen, so say what
+      // to do instead. Written in old-style JavaScript on purpose, so even a
+      // very old engine can run THIS part. Seen on an Android 10 tablet image
+      // whose "Android System WebView" was version 74 (from 2019).
+      (function () {
+        var MIN_CHROME = 110; // keep in step with build.target in vite.config.ts
+        var m = /Chrome\/(\d+)/.exec(navigator.userAgent);
+        if (!m || parseInt(m[1], 10) >= MIN_CHROME) return;
+        var android = /Android/.test(navigator.userAgent);
+        var box = document.createElement("div");
+        box.setAttribute("role", "alert");
+        box.style.cssText =
+          "max-width:640px;margin:48px auto;padding:28px 32px;border-radius:12px;font:18px/1.5 sans-serif;" +
+          "background:var(--panel);color:var(--ink);border:2px solid var(--warn);";
+        var title = document.createElement("h1");
+        title.style.cssText = "font-size:26px;margin:0 0 12px;";
+        title.textContent = "Store POS needs an update to this " + (android ? "tablet" : "PC");
+        var p1 = document.createElement("p");
+        p1.textContent = android
+          ? "This tablet's built-in web engine, Android System WebView, is too old (version " + m[1] +
+            "). Store POS needs version " + MIN_CHROME + " or newer."
+          : "This PC's built-in web engine, Microsoft Edge WebView2, is too old (version " + m[1] +
+            "). Store POS needs version " + MIN_CHROME + " or newer.";
+        var p2 = document.createElement("p");
+        p2.textContent = android
+          ? "Open the Play Store, search for “Android System WebView”, tap Update, then open Store POS again."
+          : "Run Windows Update, then open Store POS again.";
+        var p3 = document.createElement("p");
+        p3.style.cssText = "color:var(--muted);font-size:16px;";
+        p3.textContent = "Your shop's data is safe and will be there when the app opens.";
+        box.appendChild(title);
+        box.appendChild(p1);
+        box.appendChild(p2);
+        box.appendChild(p3);
+        document.body.insertBefore(box, document.body.firstChild);
+        document.getElementById("root").style.display = "none";
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
